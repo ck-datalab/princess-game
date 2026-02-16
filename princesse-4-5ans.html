@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Studio Princesse Magique!</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            touch-action: manipulation;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            transition: background 0.4s;
+        }
+
+        /* Backgrounds */
+        .bg-castle { background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 60%, #90EE90 60%, #228B22 100%); }
+        .bg-garden { background: linear-gradient(to bottom, #FFB6C1 0%, #FFB6C1 50%, #98FB98 50%, #32CD32 100%); }
+        .bg-ballroom { background: linear-gradient(to bottom, #DDA0DD 0%, #9370DB 50%, #FFD700 90%, #DAA520 100%); }
+        .bg-winter { background: linear-gradient(to bottom, #E0FFFF 0%, #B0E0E6 50%, #FFFFFF 80%, #F0F8FF 100%); }
+        .bg-night { background: linear-gradient(to bottom, #191970 0%, #000080 50%, #2F4F4F 90%, #1a1a2e 100%); }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, #ff69b4, #ff1493, #c71585);
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .logo { font-size: 1.2em; color: white; font-weight: bold; text-shadow: 2px 2px 0 #c71585; }
+        .header-btns { display: flex; gap: 8px; }
+        .header-btn {
+            width: 42px; height: 42px; border-radius: 50%; border: none;
+            cursor: pointer; font-size: 1.3em; display: flex;
+            align-items: center; justify-content: center; transition: transform 0.2s;
+        }
+        .header-btn:active { transform: scale(0.9); }
+        .btn-magic { background: linear-gradient(135deg, #FFD700, #FFA500); }
+        .btn-photo { background: linear-gradient(135deg, #FF69B4, #FF1493); }
+        .btn-reset { background: linear-gradient(135deg, #87CEEB, #4169E1); }
+
+        /* MAIN AREA */
+        .main-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        /* PRINCESS */
+        .princess-frame {
+            background: rgba(255,255,255,0.3);
+            backdrop-filter: blur(5px);
+            border-radius: 25px;
+            padding: 15px;
+            border: 4px solid rgba(255,255,255,0.5);
+        }
+        .princess {
+            position: relative;
+            width: 200px;
+            height: 340px;
+        }
+
+        /* Princess elements */
+        .head {
+            width: 75px; height: 85px;
+            border-radius: 50% 50% 45% 45%;
+            position: absolute;
+            top: 45px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+        .skin-light { background: #ffe4c4; }
+        .skin-medium { background: #deb887; }
+        .skin-tan { background: #d2a679; }
+        .skin-dark { background: #8d5524; }
+
+        .eyes {
+            position: absolute; top: 32px; width: 100%;
+            display: flex; justify-content: center; gap: 20px;
+        }
+        .eye {
+            width: 14px; height: 18px;
+            border-radius: 50%;
+            position: relative;
+        }
+        .eye::after {
+            content: ''; position: absolute;
+            width: 5px; height: 5px;
+            background: white; border-radius: 50%;
+            top: 3px; left: 3px;
+        }
+        .eye-blue { background: #4169E1; }
+        .eye-green { background: #228B22; }
+        .eye-brown { background: #4a3728; }
+        .eye-purple { background: #8B008B; }
+
+        .mouth {
+            position: absolute; bottom: 20px; left: 50%;
+            transform: translateX(-50%);
+            width: 18px; height: 10px;
+            border-bottom: 3px solid #e91e8c;
+            border-radius: 0 0 18px 18px;
+        }
+        .cheeks { position: absolute; top: 48px; width: 100%; }
+        .cheek {
+            width: 14px; height: 10px;
+            background: #ffb6c1;
+            border-radius: 50%;
+            position: absolute;
+        }
+        .cheek.left { left: 5px; }
+        .cheek.right { right: 5px; }
+
+        .hair {
+            position: absolute; top: 28px; left: 50%;
+            transform: translateX(-50%); z-index: 5;
+        }
+        .hair-style {
+            width: 95px; height: 115px;
+            border-radius: 48px 48px 30px 30px;
+        }
+        .hair-blonde { background: linear-gradient(135deg, #FFD700, #FFA500); }
+        .hair-brown { background: linear-gradient(135deg, #8B4513, #654321); }
+        .hair-red { background: linear-gradient(135deg, #FF6347, #DC143C); }
+        .hair-black { background: linear-gradient(135deg, #2c1810, #000); }
+        .hair-pink { background: linear-gradient(135deg, #FF69B4, #FF1493); }
+        .hair-blue { background: linear-gradient(135deg, #00BFFF, #1E90FF); }
+
+        .hairstyle-long { border-radius: 48px 48px 18px 18px; height: 140px; }
+        .hairstyle-curly { border-radius: 55px; }
+        .hairstyle-bun::after {
+            content: ''; position: absolute;
+            width: 35px; height: 35px;
+            background: inherit; border-radius: 50%;
+            top: -18px; left: 50%; transform: translateX(-50%);
+        }
+
+        .crown {
+            position: absolute; top: 5px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 20; font-size: 48px;
+            filter: drop-shadow(2px 2px 3px rgba(0,0,0,0.3));
+        }
+
+        .dress {
+            position: absolute; top: 130px; left: 50%;
+            transform: translateX(-50%); z-index: 8;
+        }
+        .dress-shape {
+            width: 0; height: 0;
+            border-left: 75px solid transparent;
+            border-right: 75px solid transparent;
+            border-bottom: 170px solid currentColor;
+            position: relative;
+        }
+        .dress-shape::before {
+            content: ''; position: absolute;
+            top: 0; left: -38px;
+            width: 76px; height: 48px;
+            background: currentColor;
+            border-radius: 10px 10px 0 0;
+        }
+        .dress-pink { color: #FF69B4; }
+        .dress-blue { color: #6495ED; }
+        .dress-purple { color: #9370DB; }
+        .dress-green { color: #3CB371; }
+        .dress-red { color: #DC143C; }
+        .dress-gold { color: #FFD700; }
+        .dress-white { color: #F5F5F5; }
+        .dress-lightblue { color: #87CEEB; }
+
+        .shoes {
+            position: absolute; bottom: 0; left: 50%;
+            transform: translateX(-50%);
+            display: flex; gap: 30px; z-index: 15;
+        }
+        .shoe { width: 28px; height: 18px; border-radius: 50%; }
+        .shoes-pink .shoe { background: linear-gradient(135deg, #FF1493, #FF69B4); }
+        .shoes-gold .shoe { background: linear-gradient(135deg, #FFD700, #FFA500); }
+        .shoes-silver .shoe { background: linear-gradient(135deg, #C0C0C0, #A9A9A9); }
+        .shoes-red .shoe { background: linear-gradient(135deg, #FF0000, #DC143C); }
+        .shoes-glass .shoe { background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(200,200,255,0.6)); border: 2px solid #ddd; }
+        .shoes-blue .shoe { background: linear-gradient(135deg, #4169E1, #6495ED); }
+
+        .accessory {
+            position: absolute; z-index: 25; font-size: 30px;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2));
+        }
+        .acc-wand { top: 145px; right: -22px; transform: rotate(-30deg); }
+        .acc-flower { top: 60px; left: 5px; }
+        .acc-bag { bottom: 55px; left: -12px; }
+        .acc-none { display: none; }
+
+        .jewelry { position: absolute; z-index: 26; font-size: 18px; }
+        .necklace { top: 125px; left: 50%; transform: translateX(-50%); }
+        .earring-left { top: 72px; left: 20px; font-size: 10px; }
+        .earring-right { top: 72px; right: 20px; font-size: 10px; }
+
+        .wings {
+            position: absolute; top: 115px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 70px; opacity: 0.7; z-index: 7;
+        }
+
+        .pet {
+            position: absolute; bottom: 15px; right: -35px;
+            font-size: 40px; z-index: 25;
+        }
+
+        /* OPTIONS PANEL */
+        .options-panel {
+            position: absolute;
+            bottom: 70px; left: 0; right: 0;
+            background: rgba(255,255,255,0.95);
+            border-radius: 22px 22px 0 0;
+            padding: 12px;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.12);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 50;
+            max-height: 42vh;
+            overflow-y: auto;
+        }
+        .options-panel.active { transform: translateY(0); }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+            gap: 10px;
+            justify-items: center;
+        }
+        .opt {
+            width: 52px; height: 52px;
+            border-radius: 50%;
+            border: 3px solid #ddd;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background: white;
+        }
+        .opt:active { transform: scale(0.92); }
+        .opt.sel { border-color: #ff1493; box-shadow: 0 0 12px rgba(255,20,147,0.5); }
+        .close-panel {
+            position: absolute; top: 8px; right: 12px;
+            width: 32px; height: 32px; border-radius: 50%;
+            border: none; background: #f0f0f0;
+            cursor: pointer; font-size: 1.2em;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .cat-title {
+            text-align: center; color: #c71585;
+            font-weight: bold; margin-bottom: 12px; font-size: 1.1em;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: linear-gradient(180deg, #fff, #f8f8f8);
+            padding: 8px 5px;
+            padding-bottom: max(8px, env(safe-area-inset-bottom));
+            box-shadow: 0 -3px 15px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+            z-index: 100;
+            overflow-x: auto;
+            gap: 2px;
+        }
+        .nav-btn {
+            width: 48px; height: 48px; min-width: 48px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f5;
+            font-size: 22px;
+        }
+        .nav-btn:active { transform: scale(0.9); }
+        .nav-btn.active {
+            background: linear-gradient(135deg, #FF69B4, #ff1493);
+            border-color: #c71585;
+            box-shadow: 0 3px 12px rgba(255,20,147,0.4);
+        }
+
+        /* EFFECTS */
+        #fx { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
+        .sparkle {
+            position: fixed;
+            animation: sparkle-anim 1s forwards;
+        }
+        @keyframes sparkle-anim {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+            100% { transform: scale(0) rotate(360deg) translateY(-50px); opacity: 0; }
+        }
+        .confetti {
+            position: fixed;
+            animation: confetti-fall 3s forwards;
+            pointer-events: none;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Modal */
+        .modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.8); z-index: 2000;
+            justify-content: center; align-items: center;
+        }
+        .modal-box {
+            background: white; padding: 25px;
+            border-radius: 25px; text-align: center;
+            border: 8px solid #FFD700;
+            animation: modal-pop 0.4s ease;
+        }
+        @keyframes modal-pop {
+            from { transform: scale(0) rotate(-10deg); }
+            to { transform: scale(1) rotate(0); }
+        }
+        .modal h2 { color: #c71585; margin-bottom: 10px; }
+        .modal-close {
+            background: #ff1493; color: white;
+            border: none; padding: 12px 25px;
+            border-radius: 20px; font-size: 1.1em;
+            cursor: pointer; margin-top: 15px;
+        }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            .princess { transform: scale(0.8); }
+            .nav-btn { width: 42px; height: 42px; min-width: 42px; font-size: 18px; }
+            .opt { width: 46px; height: 46px; font-size: 20px; }
+        }
+    </style>
+</head>
+<body class="bg-castle">
+
+<header>
+    <div class="logo">Princesse</div>
+    <div class="header-btns">
+        <button class="header-btn btn-magic" onclick="magic()">✨</button>
+        <button class="header-btn btn-photo" onclick="takePhoto()">📸</button>
+        <button class="header-btn btn-reset" onclick="reset()">🔄</button>
+    </div>
+</header>
+
+<div class="main-area">
+    <div class="princess-frame">
+        <div class="princess">
+            <div id="wings" class="wings" style="display:none"></div>
+            <div class="hair">
+                <div id="hair" class="hair-style hair-blonde hairstyle-long"></div>
+            </div>
+            <div id="crown" class="crown">👑</div>
+            <div id="head" class="head skin-light">
+                <div class="eyes">
+                    <div id="eyeL" class="eye eye-brown"></div>
+                    <div id="eyeR" class="eye eye-brown"></div>
+                </div>
+                <div class="cheeks">
+                    <div class="cheek left"></div>
+                    <div class="cheek right"></div>
+                </div>
+                <div class="mouth"></div>
+            </div>
+            <span id="earL" class="jewelry earring-left"></span>
+            <span id="earR" class="jewelry earring-right"></span>
+            <span id="necklace" class="jewelry necklace"></span>
+            <div class="dress">
+                <div id="dress" class="dress-shape dress-pink"></div>
+            </div>
+            <div id="shoes" class="shoes shoes-glass">
+                <div class="shoe"></div>
+                <div class="shoe"></div>
+            </div>
+            <div id="accessory" class="accessory acc-wand">✨</div>
+            <div id="pet" class="pet" style="display:none"></div>
+        </div>
+    </div>
+</div>
+
+<!-- OPTIONS PANEL -->
+<div class="options-panel" id="optPanel">
+    <button class="close-panel" onclick="closePanel()">✕</button>
+    <div class="cat-title" id="catTitle">Décor</div>
+    <div class="options-grid" id="optGrid"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <button class="nav-btn active" onclick="showCat('bg',this)">🏰</button>
+    <button class="nav-btn" onclick="showCat('skin',this)">👧</button>
+    <button class="nav-btn" onclick="showCat('eyes',this)">👁️</button>
+    <button class="nav-btn" onclick="showCat('hair',this)">💇</button>
+    <button class="nav-btn" onclick="showCat('crown',this)">👑</button>
+    <button class="nav-btn" onclick="showCat('dress',this)">👗</button>
+    <button class="nav-btn" onclick="showCat('shoes',this)">👠</button>
+    <button class="nav-btn" onclick="showCat('jew',this)">💎</button>
+    <button class="nav-btn" onclick="showCat('acc',this)">✨</button>
+    <button class="nav-btn" onclick="showCat('wings',this)">🧚</button>
+    <button class="nav-btn" onclick="showCat('pet',this)">🐾</button>
+</nav>
+
+<div id="fx"></div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+    <div class="modal-box">
+        <h2>📸 Super Photo! 📸</h2>
+        <p style="color:#888">Ta princesse est magnifique!</p>
+        <div style="font-size:80px;margin:15px 0">👸💖✨</div>
+        <button class="modal-close" onclick="closeModal()">Merci!</button>
+    </div>
+</div>
+
+<script>
+const opts = {
+    bg: [
+        {id:'castle', bg:'linear-gradient(#87CEEB,#228B22)', icon:'🏰'},
+        {id:'garden', bg:'linear-gradient(#FFB6C1,#32CD32)', icon:'🌷'},
+        {id:'ballroom', bg:'linear-gradient(#DDA0DD,#DAA520)', icon:'💃'},
+        {id:'winter', bg:'linear-gradient(#E0FFFF,#F0F8FF)', icon:'❄️'},
+        {id:'night', bg:'linear-gradient(#191970,#1a1a2e)', icon:'🌙'}
+    ],
+    skin: [
+        {id:'light', color:'#ffe4c4', icon:'👧'},
+        {id:'medium', color:'#deb887', icon:'👧'},
+        {id:'tan', color:'#d2a679', icon:'👧'},
+        {id:'dark', color:'#8d5524', icon:'👧'}
+    ],
+    eyes: [
+        {id:'brown', color:'#4a3728', icon:'🤎'},
+        {id:'blue', color:'#4169E1', icon:'💙'},
+        {id:'green', color:'#228B22', icon:'💚'},
+        {id:'purple', color:'#8B008B', icon:'💜'}
+    ],
+    hair: [
+        {id:'blonde', color:'linear-gradient(#FFD700,#FFA500)', icon:'💛'},
+        {id:'brown', color:'linear-gradient(#8B4513,#654321)', icon:'🤎'},
+        {id:'red', color:'linear-gradient(#FF6347,#DC143C)', icon:'🧡'},
+        {id:'black', color:'linear-gradient(#2c1810,#000)', icon:'🖤'},
+        {id:'pink', color:'linear-gradient(#FF69B4,#FF1493)', icon:'💗'},
+        {id:'blue', color:'linear-gradient(#00BFFF,#1E90FF)', icon:'💙'}
+    ],
+    crown: [
+        {id:'👑', icon:'👑'},
+        {id:'💎', icon:'💎'},
+        {id:'🌸', icon:'🌸'},
+        {id:'🎀', icon:'🎀'},
+        {id:'⭐', icon:'⭐'},
+        {id:'🦋', icon:'🦋'}
+    ],
+    dress: [
+        {id:'pink', color:'#FF69B4', icon:'👗'},
+        {id:'blue', color:'#6495ED', icon:'👗'},
+        {id:'purple', color:'#9370DB', icon:'👗'},
+        {id:'green', color:'#3CB371', icon:'👗'},
+        {id:'red', color:'#DC143C', icon:'👗'},
+        {id:'gold', color:'#FFD700', icon:'👗'},
+        {id:'lightblue', color:'#87CEEB', icon:'👗'},
+        {id:'white', color:'#F5F5F5', icon:'👗'}
+    ],
+    shoes: [
+        {id:'glass', color:'rgba(200,220,255,0.7)', icon:'💎'},
+        {id:'pink', color:'#FF1493', icon:'💗'},
+        {id:'gold', color:'#FFD700', icon:'🌟'},
+        {id:'red', color:'#FF0000', icon:'❤️'},
+        {id:'blue', color:'#4169E1', icon:'💙'},
+        {id:'silver', color:'#C0C0C0', icon:'🤍'}
+    ],
+    jew: [
+        {id:'none', icon:'❌'},
+        {id:'pearl', icon:'🤍', n:'📿', e:'⚪'},
+        {id:'diamond', icon:'💎', n:'💎', e:'💎'},
+        {id:'heart', icon:'💖', n:'💖', e:'💗'},
+        {id:'star', icon:'⭐', n:'⭐', e:'✨'}
+    ],
+    acc: [
+        {id:'wand', icon:'✨', pos:'acc-wand'},
+        {id:'magic', icon:'🪄', pos:'acc-wand'},
+        {id:'flower', icon:'🌹', pos:'acc-flower'},
+        {id:'bag', icon:'👜', pos:'acc-bag'},
+        {id:'bow', icon:'🎀', pos:'acc-bag'},
+        {id:'none', icon:'❌', pos:'acc-none'}
+    ],
+    wings: [
+        {id:'none', icon:'❌'},
+        {id:'🧚', icon:'🧚'},
+        {id:'🦋', icon:'🦋'},
+        {id:'💫', icon:'💫'}
+    ],
+    pet: [
+        {id:'none', icon:'❌'},
+        {id:'🐱', icon:'🐱'},
+        {id:'🐶', icon:'🐶'},
+        {id:'🐰', icon:'🐰'},
+        {id:'🦄', icon:'🦄'},
+        {id:'🐦', icon:'🐦'}
+    ]
+};
+
+const catNames = {bg:'Décor', skin:'Peau', eyes:'Yeux', hair:'Cheveux', crown:'Couronne', dress:'Robe', shoes:'Chaussures', jew:'Bijoux', acc:'Accessoire', wings:'Ailes', pet:'Animal'};
+let currentCat = 'bg';
+let currentHairColor = 'blonde';
+let selected = {bg:'castle', skin:'light', eyes:'brown', hair:'blonde', crown:'👑', dress:'pink', shoes:'glass', jew:'none', acc:'wand', wings:'none', pet:'none'};
+
+function createBtn(cat, opt) {
+    const btn = document.createElement('button');
+    btn.className = 'opt' + (selected[cat] === opt.id ? ' sel' : '');
+    if (opt.color) btn.style.background = opt.color;
+    if (opt.bg) btn.style.background = opt.bg;
+    btn.textContent = opt.icon;
+    btn.onclick = () => selectOpt(cat, opt, btn);
+    return btn;
+}
+
+function renderOpts(cat, container) {
+    container.innerHTML = '';
+    opts[cat].forEach(opt => container.appendChild(createBtn(cat, opt)));
+}
+
+function showCat(cat, navBtn) {
+    currentCat = cat;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (navBtn) navBtn.classList.add('active');
+    document.getElementById('catTitle').textContent = catNames[cat];
+    renderOpts(cat, document.getElementById('optGrid'));
+    document.getElementById('optPanel').classList.add('active');
+}
+
+function closePanel() {
+    document.getElementById('optPanel').classList.remove('active');
+}
+
+function selectOpt(cat, opt, btn) {
+    selected[cat] = opt.id;
+    btn.closest('.options-grid').querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+    btn.classList.add('sel');
+    applyOpt(cat, opt);
+    createSparkles(btn);
+}
+
+function applyOpt(cat, opt) {
+    switch(cat) {
+        case 'bg':
+            document.body.className = 'bg-' + opt.id;
+            break;
+        case 'skin':
+            document.getElementById('head').className = 'head skin-' + opt.id;
+            break;
+        case 'eyes':
+            document.getElementById('eyeL').className = 'eye eye-' + opt.id;
+            document.getElementById('eyeR').className = 'eye eye-' + opt.id;
+            break;
+        case 'hair':
+            currentHairColor = opt.id;
+            document.getElementById('hair').className = 'hair-style hair-' + opt.id + ' hairstyle-long';
+            break;
+        case 'crown':
+            document.getElementById('crown').textContent = opt.id;
+            break;
+        case 'dress':
+            document.getElementById('dress').className = 'dress-shape dress-' + opt.id;
+            break;
+        case 'shoes':
+            document.getElementById('shoes').className = 'shoes shoes-' + opt.id;
+            break;
+        case 'jew':
+            if (opt.id === 'none') {
+                document.getElementById('necklace').textContent = '';
+                document.getElementById('earL').textContent = '';
+                document.getElementById('earR').textContent = '';
+            } else {
+                document.getElementById('necklace').textContent = opt.n;
+                document.getElementById('earL').textContent = opt.e;
+                document.getElementById('earR').textContent = opt.e;
+            }
+            break;
+        case 'acc':
+            const acc = document.getElementById('accessory');
+            if (opt.id === 'none') {
+                acc.style.display = 'none';
+            } else {
+                acc.style.display = 'block';
+                acc.className = 'accessory ' + opt.pos;
+                acc.textContent = opt.icon;
+            }
+            break;
+        case 'wings':
+            const wings = document.getElementById('wings');
+            if (opt.id === 'none') {
+                wings.style.display = 'none';
+            } else {
+                wings.style.display = 'block';
+                wings.textContent = opt.id;
+            }
+            break;
+        case 'pet':
+            const pet = document.getElementById('pet');
+            if (opt.id === 'none') {
+                pet.style.display = 'none';
+            } else {
+                pet.style.display = 'block';
+                pet.textContent = opt.id;
+            }
+            break;
+    }
+}
+
+function createSparkles(element) {
+    const rect = element.getBoundingClientRect();
+    const fx = document.getElementById('fx');
+    const emojis = ['✨', '⭐', '💫', '🌟', '💖'];
+
+    for (let i = 0; i < 6; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle';
+        sparkle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        sparkle.style.left = (rect.left + Math.random() * rect.width) + 'px';
+        sparkle.style.top = (rect.top + Math.random() * rect.height) + 'px';
+        sparkle.style.fontSize = (15 + Math.random() * 20) + 'px';
+        fx.appendChild(sparkle);
+        setTimeout(() => sparkle.remove(), 1000);
+    }
+}
+
+function createConfetti() {
+    const fx = document.getElementById('fx');
+    const emojis = ['🎉', '🎊', '✨', '⭐', '💖', '🌟', '🎀', '💫'];
+
+    for (let i = 0; i < 30; i++) {
+        setTimeout(() => {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            confetti.style.left = Math.random() * window.innerWidth + 'px';
+            confetti.style.top = '-50px';
+            confetti.style.fontSize = (20 + Math.random() * 25) + 'px';
+            fx.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 3000);
+        }, i * 100);
+    }
+}
+
+function magic() {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+    Object.keys(opts).forEach(cat => {
+        const opt = pick(opts[cat]);
+        selected[cat] = opt.id;
+        applyOpt(cat, opt);
+    });
+
+    document.querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+    createConfetti();
+}
+
+function takePhoto() {
+    document.getElementById('modal').style.display = 'flex';
+    createConfetti();
+}
+
+function closeModal() {
+    document.getElementById('modal').style.display = 'none';
+}
+
+function reset() { location.reload(); }
+
+window.onload = () => setTimeout(createConfetti, 400);
+</script>
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Monde des Princesses</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ff9a9e 100%);
+        }
+
+        /* TOP NAVBAR */
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: linear-gradient(135deg, #e91e63, #c2185b, #ad1457);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            overflow-x: auto;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .nav-title {
+            color: white;
+            font-size: 1em;
+            font-weight: 600;
+            margin-right: 10px;
+            white-space: nowrap;
+        }
+
+        .princess-btn {
+            width: 60px;
+            height: 60px;
+            min-width: 60px;
+            border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.2);
+            padding: 5px;
+            position: relative;
+        }
+
+        .princess-btn:hover {
+            transform: scale(1.1);
+            border-color: #FFD700;
+            box-shadow: 0 0 20px rgba(255,215,0,0.5);
+        }
+
+        .princess-btn.active {
+            border-color: #FFD700;
+            background: rgba(255,215,0,0.3);
+            box-shadow: 0 0 25px rgba(255,215,0,0.6);
+            transform: scale(1.05);
+        }
+
+        .princess-btn svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Tooltip */
+        .princess-btn::after {
+            content: attr(data-name);
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+
+        .princess-btn:hover::after {
+            opacity: 1;
+        }
+
+        /* GAME FRAME */
+        .game-container {
+            flex: 1;
+            width: 100%;
+            height: calc(100% - 76px);
+            position: relative;
+        }
+
+        .game-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+        }
+
+        .game-frame.active {
+            display: block;
+        }
+
+        /* Welcome screen */
+        .welcome {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .welcome h1 {
+            color: #c2185b;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 white;
+        }
+
+        .welcome p {
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+        }
+
+        .princess-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            max-width: 800px;
+        }
+
+        .princess-card {
+            width: 140px;
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border: 3px solid transparent;
+        }
+
+        .princess-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            border-color: #FFD700;
+        }
+
+        .princess-card svg {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 10px;
+            display: block;
+        }
+
+        .princess-card span {
+            display: block;
+            color: #c2185b;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        /* Loading */
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            animation: bounce 0.6s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translate(-50%, -50%) scale(1); }
+            to { transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .princess-btn { width: 50px; height: 50px; min-width: 50px; }
+            .nav-title { display: none; }
+            .top-nav { gap: 5px; padding: 6px 8px; }
+            .game-container { height: calc(100% - 62px); }
+            .welcome h1 { font-size: 1.8em; }
+            .princess-card { width: 110px; padding: 12px; }
+            .princess-card svg { width: 60px; height: 60px; }
+            .princess-card span { font-size: 0.8em; }
+        }
+
+        @media (min-width: 768px) {
+            .princess-btn { width: 70px; height: 70px; min-width: 70px; }
+            .princess-btn::after { bottom: -28px; font-size: 0.75em; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP NAVBAR -->
+<nav class="top-nav">
+    <span class="nav-title">Choisis :</span>
+
+    <!-- Princesse Simple (3 ans) - Visage rond, simple -->
+    <button class="princess-btn" data-game="princesse.html" data-name="Bébé" onclick="loadGame('princesse.html', this)">
+        <svg viewBox="0 0 80 80">
+            <!-- Cheveux -->
+            <ellipse cx="40" cy="35" rx="32" ry="30" fill="#FFD700"/>
+            <!-- Visage rond -->
+            <circle cx="40" cy="40" r="25" fill="#FFE4C4"/>
+            <!-- Yeux simples -->
+            <circle cx="32" cy="38" r="5" fill="#4A3728"/>
+            <circle cx="48" cy="38" r="5" fill="#4A3728"/>
+            <circle cx="31" cy="37" r="2" fill="white"/>
+            <circle cx="47" cy="37" r="2" fill="white"/>
+            <!-- Joues -->
+            <circle cx="25" cy="45" r="5" fill="#FFB6C1" opacity="0.5"/>
+            <circle cx="55" cy="45" r="5" fill="#FFB6C1" opacity="0.5"/>
+            <!-- Sourire -->
+            <path d="M32 50 Q40 58 48 50" stroke="#E91E8C" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- Couronne simple -->
+            <path d="M20 18 L25 8 L32 15 L40 3 L48 15 L55 8 L60 18" fill="#FFD700" stroke="#DAA520" stroke-width="1"/>
+        </svg>
+    </button>
+
+    <!-- Princesse 4-5 ans - Plus de détails -->
+    <button class="princess-btn" data-game="princesse-4-5ans.html" data-name="Petite" onclick="loadGame('princesse-4-5ans.html', this)">
+        <svg viewBox="0 0 80 80">
+            <!-- Cheveux longs -->
+            <path d="M15 30 Q10 45 15 65 L20 65 Q18 50 20 35 Z" fill="#8B4513"/>
+            <path d="M65 30 Q70 45 65 65 L60 65 Q62 50 60 35 Z" fill="#8B4513"/>
+            <ellipse cx="40" cy="28" rx="28" ry="22" fill="#8B4513"/>
+            <!-- Visage -->
+            <ellipse cx="40" cy="40" rx="22" ry="25" fill="#FFE4C4"/>
+            <!-- Yeux avec cils -->
+            <ellipse cx="32" cy="38" rx="6" ry="5" fill="white"/>
+            <ellipse cx="48" cy="38" rx="6" ry="5" fill="white"/>
+            <circle cx="32" cy="39" r="4" fill="#228B22"/>
+            <circle cx="48" cy="39" r="4" fill="#228B22"/>
+            <circle cx="31" cy="37" r="1.5" fill="white"/>
+            <circle cx="47" cy="37" r="1.5" fill="white"/>
+            <path d="M26 35 Q29 33 32 35" stroke="#333" stroke-width="1.5" fill="none"/>
+            <path d="M48 35 Q51 33 54 35" stroke="#333" stroke-width="1.5" fill="none"/>
+            <!-- Nez -->
+            <path d="M40 42 Q41 46 40 48" stroke="#DEB887" stroke-width="1" fill="none"/>
+            <!-- Bouche -->
+            <path d="M34 54 Q40 60 46 54" stroke="#FF69B4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <!-- Joues -->
+            <ellipse cx="24" cy="48" rx="5" ry="3" fill="#FFB6C1" opacity="0.4"/>
+            <ellipse cx="56" cy="48" rx="5" ry="3" fill="#FFB6C1" opacity="0.4"/>
+            <!-- Couronne fleurs -->
+            <circle cx="28" cy="15" r="6" fill="#FF69B4"/>
+            <circle cx="40" cy="12" r="7" fill="#FFB6C1"/>
+            <circle cx="52" cy="15" r="6" fill="#DDA0DD"/>
+            <circle cx="40" cy="13" r="3" fill="#FFD700"/>
+        </svg>
+    </button>
+
+    <!-- Princesse Barbie - Glamour -->
+    <button class="princess-btn" data-game="princesse-barbie.html" data-name="Glamour" onclick="loadGame('princesse-barbie.html', this)">
+        <svg viewBox="0 0 80 80">
+            <defs>
+                <linearGradient id="blondeHair" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FFF5CC"/>
+                    <stop offset="50%" stop-color="#FFE066"/>
+                    <stop offset="100%" stop-color="#DAA520"/>
+                </linearGradient>
+            </defs>
+            <!-- Cheveux glamour -->
+            <path d="M12 35 Q8 50 12 70 L18 70 Q15 55 18 40 Z" fill="url(#blondeHair)"/>
+            <path d="M68 35 Q72 50 68 70 L62 70 Q65 55 62 40 Z" fill="url(#blondeHair)"/>
+            <path d="M15 25 Q20 10 40 8 Q60 10 65 25 Q68 40 65 55 L60 55 Q62 40 58 28 Q50 18 40 18 Q30 18 22 28 Q18 40 20 55 L15 55 Q12 40 15 25" fill="url(#blondeHair)"/>
+            <!-- Visage fin -->
+            <ellipse cx="40" cy="42" rx="20" ry="24" fill="#FFE4C4"/>
+            <!-- Grands yeux -->
+            <ellipse cx="32" cy="40" rx="7" ry="6" fill="white"/>
+            <ellipse cx="48" cy="40" rx="7" ry="6" fill="white"/>
+            <ellipse cx="32" cy="41" rx="5" ry="5" fill="#4A90D9"/>
+            <ellipse cx="48" cy="41" r="5" fill="#4A90D9"/>
+            <circle cx="32" cy="42" r="2.5" fill="#1a3a5c"/>
+            <circle cx="48" cy="42" r="2.5" fill="#1a3a5c"/>
+            <circle cx="30" cy="39" r="2" fill="white"/>
+            <circle cx="46" cy="39" r="2" fill="white"/>
+            <!-- Cils -->
+            <path d="M25 36 Q28 33 32 35" stroke="#333" stroke-width="1.5" fill="none"/>
+            <path d="M32 34 Q36 31 40 35" stroke="#333" stroke-width="1.5" fill="none"/>
+            <path d="M40 35 Q44 31 48 34" stroke="#333" stroke-width="1.5" fill="none"/>
+            <path d="M48 35 Q52 33 55 36" stroke="#333" stroke-width="1.5" fill="none"/>
+            <!-- Sourcils fins -->
+            <path d="M26 32 Q32 29 38 32" stroke="#8B7355" stroke-width="1.5" fill="none"/>
+            <path d="M42 32 Q48 29 54 32" stroke="#8B7355" stroke-width="1.5" fill="none"/>
+            <!-- Lèvres pulpeuses -->
+            <path d="M34 56 Q37 54 40 54 Q43 54 46 56 Q43 58 40 59 Q37 58 34 56" fill="#FF6B8A"/>
+            <path d="M35 57 Q40 60 45 57 Q42 59 40 59 Q38 59 35 57" fill="#E85A79"/>
+            <!-- Joues -->
+            <ellipse cx="24" cy="50" rx="5" ry="3" fill="#FFB6C1" opacity="0.3"/>
+            <ellipse cx="56" cy="50" rx="5" ry="3" fill="#FFB6C1" opacity="0.3"/>
+            <!-- Diadème -->
+            <path d="M25 22 Q32 15 40 12 Q48 15 55 22" fill="none" stroke="#FFD700" stroke-width="3"/>
+            <circle cx="40" cy="14" r="4" fill="#FF69B4" stroke="#C71585"/>
+            <circle cx="30" cy="18" r="2.5" fill="#87CEEB"/>
+            <circle cx="50" cy="18" r="2.5" fill="#87CEEB"/>
+        </svg>
+    </button>
+
+    <!-- Princesse Réaliste -->
+    <button class="princess-btn" data-game="princesse-realiste.html" data-name="Réaliste" onclick="loadGame('princesse-realiste.html', this)">
+        <svg viewBox="0 0 80 80">
+            <defs>
+                <linearGradient id="richHair" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#4a3728"/>
+                    <stop offset="50%" stop-color="#2e1a0d"/>
+                    <stop offset="100%" stop-color="#1a0f08"/>
+                </linearGradient>
+                <radialGradient id="skinGrad" cx="50%" cy="40%" r="50%">
+                    <stop offset="0%" stop-color="#FFEDDF"/>
+                    <stop offset="70%" stop-color="#FFE0CC"/>
+                    <stop offset="100%" stop-color="#F5D0B8"/>
+                </radialGradient>
+            </defs>
+            <!-- Cheveux réalistes -->
+            <path d="M10 38 Q6 55 10 75 L18 75 Q14 58 18 42 Z" fill="url(#richHair)"/>
+            <path d="M70 38 Q74 55 70 75 L62 75 Q66 58 62 42 Z" fill="url(#richHair)"/>
+            <path d="M14 28 Q18 12 40 10 Q62 12 66 28 Q70 45 66 60 L58 60 Q62 45 58 32 Q50 20 40 20 Q30 20 22 32 Q18 45 22 60 L14 60 Q10 45 14 28" fill="url(#richHair)"/>
+            <!-- Visage réaliste -->
+            <ellipse cx="40" cy="44" rx="20" ry="25" fill="url(#skinGrad)"/>
+            <!-- Yeux détaillés -->
+            <ellipse cx="32" cy="42" rx="7" ry="5.5" fill="white"/>
+            <ellipse cx="48" cy="42" rx="7" ry="5.5" fill="white"/>
+            <ellipse cx="32" cy="43" rx="4.5" ry="4.5" fill="#8B6914"/>
+            <ellipse cx="48" cy="43" rx="4.5" ry="4.5" fill="#8B6914"/>
+            <circle cx="32" cy="44" r="2" fill="#2e2a10"/>
+            <circle cx="48" cy="44" r="2" fill="#2e2a10"/>
+            <circle cx="30" cy="41" r="1.5" fill="white"/>
+            <circle cx="46" cy="41" r="1.5" fill="white"/>
+            <circle cx="33" cy="45" r="0.8" fill="white" opacity="0.6"/>
+            <circle cx="49" cy="45" r="0.8" fill="white" opacity="0.6"/>
+            <!-- Cils réalistes -->
+            <path d="M25 38 Q28 35 31 37" stroke="#1a1a1a" stroke-width="1.2" fill="none"/>
+            <path d="M29 36 Q32 33 35 36" stroke="#1a1a1a" stroke-width="1.2" fill="none"/>
+            <path d="M45 36 Q48 33 51 36" stroke="#1a1a1a" stroke-width="1.2" fill="none"/>
+            <path d="M49 37 Q52 35 55 38" stroke="#1a1a1a" stroke-width="1.2" fill="none"/>
+            <!-- Sourcils -->
+            <path d="M25 34 Q32 30 38 34" stroke="#3d2314" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M42 34 Q48 30 55 34" stroke="#3d2314" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- Nez -->
+            <path d="M40 45 Q41 50 40 54" stroke="rgba(180,140,120,0.4)" stroke-width="1.5" fill="none"/>
+            <!-- Lèvres réalistes -->
+            <path d="M34 60 Q37 57 40 57 Q43 57 46 60 Q43 62 40 63 Q37 62 34 60" fill="#E8607A"/>
+            <path d="M35 61 Q40 64 45 61 Q42 63 40 63 Q38 63 35 61" fill="#C74060"/>
+            <path d="M36 59 Q40 57 44 59" stroke="rgba(255,255,255,0.3)" stroke-width="1" fill="none"/>
+            <!-- Joues -->
+            <ellipse cx="23" cy="52" rx="5" ry="3" fill="#FFAABB" opacity="0.25"/>
+            <ellipse cx="57" cy="52" rx="5" ry="3" fill="#FFAABB" opacity="0.25"/>
+            <!-- Couronne élégante -->
+            <path d="M24 24 Q32 16 40 14 Q48 16 56 24" fill="none" stroke="#FFD700" stroke-width="2.5"/>
+            <path d="M40 14 L38 6 L40 2 L42 6 Z" fill="#FFD700"/>
+            <path d="M30 20 L29 14 L32 11 L35 14 Z" fill="#FFD700"/>
+            <path d="M50 20 L51 14 L48 11 L45 14 Z" fill="#FFD700"/>
+            <circle cx="40" cy="6" r="3" fill="#FF69B4"/>
+            <circle cx="32" cy="14" r="2" fill="#87CEEB"/>
+            <circle cx="48" cy="14" r="2" fill="#87CEEB"/>
+        </svg>
+    </button>
+
+    <!-- Princesse Finale - Complète -->
+    <button class="princess-btn active" data-game="princesse-finale.html" data-name="Complète" onclick="loadGame('princesse-finale.html', this)">
+        <svg viewBox="0 0 80 80">
+            <defs>
+                <linearGradient id="pinkHair" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FFD1DC"/>
+                    <stop offset="50%" stop-color="#FF8DAA"/>
+                    <stop offset="100%" stop-color="#D65C7A"/>
+                </linearGradient>
+                <radialGradient id="prettySkin" cx="50%" cy="40%" r="50%">
+                    <stop offset="0%" stop-color="#FFEDDF"/>
+                    <stop offset="100%" stop-color="#F5D0B8"/>
+                </radialGradient>
+                <linearGradient id="pinkDress" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FFB6C1"/>
+                    <stop offset="100%" stop-color="#C71585"/>
+                </linearGradient>
+            </defs>
+            <!-- Cheveux roses -->
+            <path d="M10 38 Q5 55 10 78 L20 78 Q15 58 20 42 Z" fill="url(#pinkHair)"/>
+            <path d="M70 38 Q75 55 70 78 L60 78 Q65 58 60 42 Z" fill="url(#pinkHair)"/>
+            <path d="M14 26 Q20 10 40 8 Q60 10 66 26 Q70 42 66 58 L58 58 Q62 42 58 30 Q50 18 40 18 Q30 18 22 30 Q18 42 22 58 L14 58 Q10 42 14 26" fill="url(#pinkHair)"/>
+            <!-- Visage -->
+            <ellipse cx="40" cy="42" rx="18" ry="22" fill="url(#prettySkin)"/>
+            <!-- Yeux brillants -->
+            <ellipse cx="33" cy="40" rx="6" ry="5" fill="white"/>
+            <ellipse cx="47" cy="40" rx="6" ry="5" fill="white"/>
+            <circle cx="33" cy="41" r="4" fill="#9932CC"/>
+            <circle cx="47" cy="41" r="4" fill="#9932CC"/>
+            <circle cx="33" cy="42" r="2" fill="#3D0066"/>
+            <circle cx="47" cy="42" r="2" fill="#3D0066"/>
+            <circle cx="31" cy="39" r="1.5" fill="white"/>
+            <circle cx="45" cy="39" r="1.5" fill="white"/>
+            <!-- Cils -->
+            <path d="M27 36 Q30 33 34 36" stroke="#1a1a1a" stroke-width="1.2" fill="none"/>
+            <path d="M32 35 Q36 32 40 36" stroke="#1a1a1a" stroke-width="1.2" fill="none"/>
+            <path d="M40 36 Q44 32 48 35" stroke="#1a1a1a" stroke-width="1.2" fill="none"/>
+            <path d="M46 36 Q50 33 53 36" stroke="#1a1a1a" stroke-width="1.2" fill="none"/>
+            <!-- Sourcils -->
+            <path d="M27 32 Q33 29 38 33" stroke="#8B5A6B" stroke-width="1.5" fill="none"/>
+            <path d="M42 33 Q47 29 53 32" stroke="#8B5A6B" stroke-width="1.5" fill="none"/>
+            <!-- Lèvres -->
+            <path d="M35 54 Q38 52 40 52 Q42 52 45 54 Q42 56 40 57 Q38 56 35 54" fill="#FF6B8A"/>
+            <path d="M36 55 Q40 58 44 55" fill="#E85A79"/>
+            <!-- Joues -->
+            <ellipse cx="25" cy="48" rx="4" ry="2.5" fill="#FFB6C1" opacity="0.35"/>
+            <ellipse cx="55" cy="48" rx="4" ry="2.5" fill="#FFB6C1" opacity="0.35"/>
+            <!-- Robe visible -->
+            <path d="M28 62 L25 78 L55 78 L52 62 Q45 65 40 65 Q35 65 28 62" fill="url(#pinkDress)"/>
+            <!-- Couronne étoiles -->
+            <polygon points="40,4 42,10 48,10 43,14 45,20 40,16 35,20 37,14 32,10 38,10" fill="#FFD700"/>
+            <polygon points="28,12 29,16 33,16 30,18 31,22 28,19 25,22 26,18 23,16 27,16" fill="#FFD700" transform="scale(0.7) translate(10,8)"/>
+            <polygon points="52,12 53,16 57,16 54,18 55,22 52,19 49,22 50,18 47,16 51,16" fill="#FFD700" transform="scale(0.7) translate(22,8)"/>
+        </svg>
+    </button>
+</nav>
+
+<!-- GAME CONTAINER -->
+<div class="game-container" id="gameContainer">
+    <div class="loading" id="loading" style="display:none;">👸</div>
+    <iframe class="game-frame active" id="gameFrame" src="princesse-finale.html"></iframe>
+</div>
+
+<script>
+let currentGame = 'princesse-finale.html';
+
+function loadGame(game, btn) {
+    if (game === currentGame) return;
+
+    currentGame = game;
+
+    // Update active button
+    document.querySelectorAll('.princess-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // Show loading
+    const loading = document.getElementById('loading');
+    const frame = document.getElementById('gameFrame');
+
+    loading.style.display = 'block';
+    frame.style.opacity = '0.3';
+
+    // Load new game
+    frame.src = game;
+
+    frame.onload = function() {
+        loading.style.display = 'none';
+        frame.style.opacity = '1';
+    };
+}
+
+// Add sparkle effect on button click
+document.querySelectorAll('.princess-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        for (let i = 0; i < 5; i++) {
+            const spark = document.createElement('div');
+            spark.style.cssText = `
+                position: fixed;
+                left: ${e.clientX + (Math.random() - 0.5) * 40}px;
+                top: ${e.clientY + (Math.random() - 0.5) * 40}px;
+                font-size: ${15 + Math.random() * 15}px;
+                pointer-events: none;
+                z-index: 1000;
+                animation: sparkle 0.8s forwards;
+            `;
+            spark.textContent = ['✨', '⭐', '💖', '🌟'][Math.floor(Math.random() * 4)];
+            document.body.appendChild(spark);
+            setTimeout(() => spark.remove(), 800);
+        }
+    });
+});
+
+// Add sparkle animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes sparkle {
+        0% { transform: scale(0) rotate(0); opacity: 1; }
+        50% { transform: scale(1.3) rotate(180deg); opacity: 1; }
+        100% { transform: scale(0) rotate(360deg) translateY(-30px); opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+</script>
+
+</body>
+</html>

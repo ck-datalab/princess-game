@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Princesse Deluxe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.5s;
+        }
+
+        /* Arrière-plans */
+        .bg-castle {
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 40%, #90EE90 70%, #228B22 100%);
+        }
+        .bg-ballroom {
+            background: linear-gradient(180deg, #2c1654 0%, #4a1942 30%, #722f5a 60%, #c9a227 85%, #8B6914 100%);
+        }
+        .bg-garden {
+            background: linear-gradient(180deg, #FFB7C5 0%, #FFDDE1 40%, #C8E6C9 60%, #81C784 100%);
+        }
+        .bg-winter {
+            background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 30%, #E1F5FE 60%, #FFFFFF 100%);
+        }
+        .bg-sunset {
+            background: linear-gradient(180deg, #FF6B6B 0%, #FFA07A 25%, #FFD93D 50%, #C8E6C9 75%, #4CAF50 100%);
+        }
+
+        /* Décorations de fond */
+        .bg-deco {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .castle-deco::before {
+            content: '';
+            position: absolute;
+            right: 5%;
+            top: 5%;
+            width: 200px;
+            height: 250px;
+            background: linear-gradient(180deg, #DDA0DD 0%, #BA55D3 100%);
+            clip-path: polygon(20% 100%, 20% 40%, 0% 40%, 25% 0%, 50% 40%, 50% 30%, 75% 0%, 100% 40%, 80% 40%, 80% 100%);
+            opacity: 0.4;
+        }
+
+        .ballroom-deco::before {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 200px;
+            background: radial-gradient(ellipse, #FFD700 0%, transparent 70%);
+            opacity: 0.5;
+        }
+
+        .garden-deco .flower {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.6;
+        }
+
+        .winter-deco .snowflake {
+            position: absolute;
+            color: #B3E5FC;
+            font-size: 30px;
+            animation: fall 10s linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #FF69B4, #FF1493, #C71585);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: relative;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: white;
+            font-size: 1.8em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .name-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 25px;
+        }
+
+        .name-input label {
+            color: white;
+            font-size: 1em;
+        }
+
+        .name-input input {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            font-size: 1em;
+            font-family: inherit;
+            width: 150px;
+        }
+
+        /* Layout */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Zone princesse */
+        .princess-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .stage {
+            background: rgba(255,255,255,0.25);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 30px;
+            border: 4px solid rgba(255,255,255,0.5);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .princess {
+            position: relative;
+            width: 280px;
+            height: 450px;
+        }
+
+        /* Éléments SVG de la princesse */
+        .princess-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        /* Panneau options */
+        .options-panel {
+            width: 340px;
+            background: rgba(255,255,255,0.95);
+            padding: 15px;
+            overflow-y: auto;
+            max-height: 100vh;
+            box-shadow: -5px 0 25px rgba(0,0,0,0.1);
+        }
+
+        .category {
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #FFF0F5, #FFE4EC);
+            border-radius: 15px;
+            padding: 12px;
+            border: 2px solid #FFB6C1;
+        }
+
+        .category h3 {
+            color: #C71585;
+            font-size: 1em;
+            margin-bottom: 10px;
+            text-align: center;
+            padding-bottom: 8px;
+            border-bottom: 2px dashed #FFB6C1;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .option-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            border: 3px solid #ddd;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            overflow: hidden;
+            padding: 5px;
+        }
+
+        .option-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .option-btn.selected {
+            border-color: #FF1493;
+            box-shadow: 0 0 15px rgba(255,20,147,0.5);
+        }
+
+        .option-btn svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .color-btn {
+            border-radius: 50%;
+        }
+
+        /* Boutons action */
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-magic {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255,165,0,0.4);
+        }
+
+        .btn-photo {
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255,20,147,0.4);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #87CEEB, #4169E1);
+            color: white;
+            box-shadow: 0 5px 20px rgba(65,105,225,0.4);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.08);
+        }
+
+        /* Effets */
+        #effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .sparkle {
+            position: absolute;
+            animation: sparkle 1s forwards;
+        }
+
+        @keyframes sparkle {
+            0% { transform: scale(0) rotate(0); opacity: 1; }
+            50% { transform: scale(1.5) rotate(180deg); opacity: 1; }
+            100% { transform: scale(0) rotate(360deg) translateY(-30px); opacity: 0; }
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 3s forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(0) rotate(0); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Modal photo */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            border: 8px solid #FFD700;
+            animation: modal-pop 0.4s ease;
+        }
+
+        @keyframes modal-pop {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .modal h2 {
+            color: #C71585;
+            margin-bottom: 15px;
+        }
+
+        .modal-close {
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 20px;
+            font-family: inherit;
+        }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .options-panel {
+                width: 100%;
+                max-height: none;
+            }
+            .princess {
+                transform: scale(0.8);
+            }
+        }
+    </style>
+</head>
+<body class="bg-castle">
+    <div id="bgDeco" class="bg-deco castle-deco"></div>
+
+    <header>
+        <h1>Studio Princesse Deluxe</h1>
+        <div class="name-input">
+            <label>Ma princesse :</label>
+            <input type="text" id="princessName" placeholder="Son nom...">
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="princess-area">
+            <div class="stage">
+                <div class="princess" id="princessContainer">
+                    <!-- Layer 0: Fond/Ailes -->
+                    <svg class="princess-layer" id="wingsLayer" viewBox="0 0 280 450" style="display:none;">
+                        <!-- Ailes de fée -->
+                        <g id="wings-fairy">
+                            <ellipse cx="60" cy="200" rx="50" ry="80" fill="url(#wingGradient)" opacity="0.6"/>
+                            <ellipse cx="220" cy="200" rx="50" ry="80" fill="url(#wingGradient)" opacity="0.6"/>
+                            <ellipse cx="70" cy="240" rx="35" ry="55" fill="url(#wingGradient)" opacity="0.5"/>
+                            <ellipse cx="210" cy="240" rx="35" ry="55" fill="url(#wingGradient)" opacity="0.5"/>
+                            <defs>
+                                <linearGradient id="wingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#E1BEE7"/>
+                                    <stop offset="50%" style="stop-color:#CE93D8"/>
+                                    <stop offset="100%" style="stop-color:#AB47BC"/>
+                                </linearGradient>
+                            </defs>
+                        </g>
+                    </svg>
+
+                    <!-- Layer 1: Cheveux (arrière) -->
+                    <svg class="princess-layer" id="hairBackLayer" viewBox="0 0 280 450">
+                        <defs>
+                            <linearGradient id="hairBlonde" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#FFE135"/>
+                                <stop offset="100%" style="stop-color:#FFA500"/>
+                            </linearGradient>
+                            <linearGradient id="hairBrown" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#8B4513"/>
+                                <stop offset="100%" style="stop-color:#5D3A1A"/>
+                            </linearGradient>
+                            <linearGradient id="hairBlack" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#2C2C2C"/>
+                                <stop offset="100%" style="stop-color:#0D0D0D"/>
+                            </linearGradient>
+                            <linearGradient id="hairRed" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#DC143C"/>
+                                <stop offset="100%" style="stop-color:#8B0000"/>
+                            </linearGradient>
+                            <linearGradient id="hairPink" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#FF69B4"/>
+                                <stop offset="100%" style="stop-color:#DB7093"/>
+                            </linearGradient>
+                            <linearGradient id="hairBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00BFFF"/>
+                                <stop offset="100%" style="stop-color:#1E90FF"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Cheveux longs -->
+                        <g id="hair-long">
+                            <path d="M95 60 Q80 80 75 120 Q70 180 85 250 Q90 280 100 300 L115 300 Q105 250 105 180 Q105 120 115 80 Z" fill="url(#hairBlonde)"/>
+                            <path d="M185 60 Q200 80 205 120 Q210 180 195 250 Q190 280 180 300 L165 300 Q175 250 175 180 Q175 120 165 80 Z" fill="url(#hairBlonde)"/>
+                        </g>
+                    </svg>
+
+                    <!-- Layer 2: Corps/Robe -->
+                    <svg class="princess-layer" id="dressLayer" viewBox="0 0 280 450">
+                        <defs>
+                            <!-- Gradients pour robes -->
+                            <linearGradient id="dressPink" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#FF69B4"/>
+                                <stop offset="100%" style="stop-color:#DB7093"/>
+                            </linearGradient>
+                            <linearGradient id="dressBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#87CEEB"/>
+                                <stop offset="100%" style="stop-color:#4169E1"/>
+                            </linearGradient>
+                            <linearGradient id="dressPurple" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#DDA0DD"/>
+                                <stop offset="100%" style="stop-color:#9370DB"/>
+                            </linearGradient>
+                            <linearGradient id="dressGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#98FB98"/>
+                                <stop offset="100%" style="stop-color:#3CB371"/>
+                            </linearGradient>
+                            <linearGradient id="dressGold" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#FFD700"/>
+                                <stop offset="100%" style="stop-color:#DAA520"/>
+                            </linearGradient>
+                            <linearGradient id="dressRed" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#FF6B6B"/>
+                                <stop offset="100%" style="stop-color:#DC143C"/>
+                            </linearGradient>
+                            <linearGradient id="dressWhite" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#FFFFFF"/>
+                                <stop offset="100%" style="stop-color:#F0F0F0"/>
+                            </linearGradient>
+                            <linearGradient id="dressCyan" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#E0FFFF"/>
+                                <stop offset="100%" style="stop-color:#00CED1"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Robe de bal -->
+                        <g id="dress-ball" class="dress-style">
+                            <!-- Jupe volumineuse -->
+                            <ellipse cx="140" cy="380" rx="100" ry="60" fill="url(#dressPink)" class="dress-color"/>
+                            <ellipse cx="140" cy="340" rx="85" ry="50" fill="url(#dressPink)" class="dress-color"/>
+                            <ellipse cx="140" cy="300" rx="70" ry="40" fill="url(#dressPink)" class="dress-color"/>
+                            <!-- Corsage -->
+                            <path d="M110 165 Q105 180 105 200 L105 260 Q120 270 140 270 Q160 270 175 260 L175 200 Q175 180 170 165 Q155 155 140 155 Q125 155 110 165" fill="url(#dressPink)" class="dress-color"/>
+                            <!-- Décolleté -->
+                            <path d="M110 165 Q125 175 140 175 Q155 175 170 165 Q160 155 140 152 Q120 155 110 165" fill="url(#dressPink)" class="dress-color" opacity="0.7"/>
+                            <!-- Manches bouffantes -->
+                            <ellipse cx="95" cy="180" rx="18" ry="15" fill="url(#dressPink)" class="dress-color"/>
+                            <ellipse cx="185" cy="180" rx="18" ry="15" fill="url(#dressPink)" class="dress-color"/>
+                            <!-- Détails -->
+                            <path d="M115 200 Q140 220 165 200" stroke="white" stroke-width="2" fill="none" opacity="0.5"/>
+                            <circle cx="140" cy="185" r="5" fill="white" opacity="0.8"/>
+                            <!-- Rubans/volants -->
+                            <path d="M55 360 Q90 350 125 365 Q160 380 175 365 Q210 350 225 360" stroke="white" stroke-width="3" fill="none" opacity="0.4"/>
+                            <path d="M50 390 Q95 375 140 395 Q185 415 230 390" stroke="white" stroke-width="3" fill="none" opacity="0.4"/>
+                        </g>
+
+                        <!-- Robe sirène -->
+                        <g id="dress-mermaid" class="dress-style" style="display:none;">
+                            <path d="M110 165 Q105 180 100 220 L95 320 Q90 380 60 430 L220 430 Q190 380 185 320 L180 220 Q175 180 170 165 Q155 155 140 155 Q125 155 110 165" fill="url(#dressPink)" class="dress-color"/>
+                            <!-- Corsage -->
+                            <path d="M110 165 Q125 175 140 175 Q155 175 170 165 Q160 155 140 152 Q120 155 110 165" fill="url(#dressPink)" class="dress-color" opacity="0.8"/>
+                            <!-- Écailles brillantes -->
+                            <circle cx="125" cy="280" r="8" fill="white" opacity="0.3"/>
+                            <circle cx="155" cy="290" r="8" fill="white" opacity="0.3"/>
+                            <circle cx="140" cy="320" r="8" fill="white" opacity="0.3"/>
+                            <circle cx="120" cy="350" r="8" fill="white" opacity="0.3"/>
+                            <circle cx="160" cy="360" r="8" fill="white" opacity="0.3"/>
+                        </g>
+
+                        <!-- Robe courte -->
+                        <g id="dress-short" class="dress-style" style="display:none;">
+                            <!-- Corsage -->
+                            <path d="M110 165 Q105 180 105 200 L105 240 Q120 250 140 250 Q160 250 175 240 L175 200 Q175 180 170 165 Q155 155 140 155 Q125 155 110 165" fill="url(#dressPink)" class="dress-color"/>
+                            <!-- Jupe évasée -->
+                            <path d="M100 240 Q80 300 75 360 L205 360 Q200 300 180 240 Q160 250 140 250 Q120 250 100 240" fill="url(#dressPink)" class="dress-color"/>
+                            <!-- Ceinture -->
+                            <rect x="105" y="235" width="70" height="12" rx="6" fill="white" opacity="0.5"/>
+                            <!-- Noeud -->
+                            <circle cx="140" cy="241" r="8" fill="white" opacity="0.7"/>
+                        </g>
+
+                        <!-- Robe médiévale -->
+                        <g id="dress-medieval" class="dress-style" style="display:none;">
+                            <!-- Corsage lacé -->
+                            <path d="M108 165 Q100 185 100 210 L100 270 Q120 280 140 280 Q160 280 180 270 L180 210 Q180 185 172 165 Q155 155 140 155 Q125 155 108 165" fill="url(#dressPink)" class="dress-color"/>
+                            <!-- Laçage -->
+                            <line x1="140" y1="170" x2="140" y2="260" stroke="#8B4513" stroke-width="2"/>
+                            <line x1="130" y1="180" x2="150" y2="180" stroke="#8B4513" stroke-width="1.5"/>
+                            <line x1="130" y1="200" x2="150" y2="200" stroke="#8B4513" stroke-width="1.5"/>
+                            <line x1="130" y1="220" x2="150" y2="220" stroke="#8B4513" stroke-width="1.5"/>
+                            <line x1="130" y1="240" x2="150" y2="240" stroke="#8B4513" stroke-width="1.5"/>
+                            <!-- Manches longues -->
+                            <path d="M100 180 Q80 200 70 250 Q75 255 85 250 Q95 220 100 200" fill="url(#dressPink)" class="dress-color"/>
+                            <path d="M180 180 Q200 200 210 250 Q205 255 195 250 Q185 220 180 200" fill="url(#dressPink)" class="dress-color"/>
+                            <!-- Jupe longue -->
+                            <path d="M95 270 Q70 350 50 440 L230 440 Q210 350 185 270 Q160 280 140 280 Q120 280 95 270" fill="url(#dressPink)" class="dress-color"/>
+                        </g>
+                    </svg>
+
+                    <!-- Layer 3: Bras -->
+                    <svg class="princess-layer" id="armsLayer" viewBox="0 0 280 450">
+                        <g id="arms">
+                            <!-- Bras gauche -->
+                            <path d="M95 185 Q75 200 65 230 Q60 240 65 245 Q72 242 75 235 Q85 210 100 195" fill="#FFE4C4" class="skin-color"/>
+                            <!-- Bras droit -->
+                            <path d="M185 185 Q205 200 215 230 Q220 240 215 245 Q208 242 205 235 Q195 210 180 195" fill="#FFE4C4" class="skin-color"/>
+                        </g>
+                    </svg>
+
+                    <!-- Layer 4: Tête et visage -->
+                    <svg class="princess-layer" id="headLayer" viewBox="0 0 280 450">
+                        <!-- Cou -->
+                        <rect x="125" y="130" width="30" height="30" rx="5" fill="#FFE4C4" class="skin-color"/>
+                        <!-- Tête -->
+                        <ellipse cx="140" cy="90" rx="45" ry="50" fill="#FFE4C4" class="skin-color"/>
+                        <!-- Oreilles -->
+                        <ellipse cx="95" cy="90" rx="8" ry="12" fill="#FFE4C4" class="skin-color"/>
+                        <ellipse cx="185" cy="90" rx="8" ry="12" fill="#FFE4C4" class="skin-color"/>
+                        <!-- Yeux -->
+                        <g id="eyes">
+                            <ellipse cx="120" cy="85" rx="12" ry="14" fill="white"/>
+                            <ellipse cx="160" cy="85" rx="12" ry="14" fill="white"/>
+                            <circle cx="120" cy="87" r="8" fill="#4A3728" class="eye-color"/>
+                            <circle cx="160" cy="87" r="8" fill="#4A3728" class="eye-color"/>
+                            <circle cx="118" cy="84" r="3" fill="white"/>
+                            <circle cx="158" cy="84" r="3" fill="white"/>
+                            <!-- Cils -->
+                            <path d="M108 75 Q112 72 116 75" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M124 75 Q120 72 116 75" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M148 75 Q152 72 156 75" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M164 75 Q160 72 156 75" stroke="#333" stroke-width="2" fill="none"/>
+                        </g>
+                        <!-- Sourcils -->
+                        <path d="M108 70 Q115 67 125 70" stroke="#8B7355" stroke-width="2" fill="none" class="brow-color"/>
+                        <path d="M155 70 Q165 67 172 70" stroke="#8B7355" stroke-width="2" fill="none" class="brow-color"/>
+                        <!-- Nez -->
+                        <path d="M140 90 Q142 100 140 105 Q138 100 140 90" stroke="#DEB887" stroke-width="1.5" fill="none"/>
+                        <!-- Bouche souriante -->
+                        <path d="M125 115 Q140 130 155 115" stroke="#FF69B4" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <!-- Joues roses -->
+                        <ellipse cx="105" cy="100" rx="10" ry="6" fill="#FFB6C1" opacity="0.5"/>
+                        <ellipse cx="175" cy="100" rx="10" ry="6" fill="#FFB6C1" opacity="0.5"/>
+                    </svg>
+
+                    <!-- Layer 5: Cheveux (avant) -->
+                    <svg class="princess-layer" id="hairFrontLayer" viewBox="0 0 280 450">
+                        <g id="hair-front-long">
+                            <path d="M95 45 Q75 55 85 75 Q95 55 110 50 Q125 45 140 45 Q155 45 170 50 Q185 55 195 75 Q205 55 185 45 Q165 35 140 35 Q115 35 95 45" fill="url(#hairBlonde)" class="hair-color"/>
+                            <!-- Frange -->
+                            <path d="M100 55 Q110 70 115 55 Q120 45 125 55 Q130 65 140 55 Q150 65 155 55 Q160 45 165 55 Q170 70 180 55 Q175 45 140 42 Q105 45 100 55" fill="url(#hairBlonde)" class="hair-color"/>
+                        </g>
+                    </svg>
+
+                    <!-- Layer 6: Couronne -->
+                    <svg class="princess-layer" id="crownLayer" viewBox="0 0 280 450">
+                        <g id="crown-classic">
+                            <path d="M100 35 L105 15 L115 30 L125 5 L140 25 L155 5 L165 30 L175 15 L180 35 Z" fill="#FFD700" stroke="#DAA520" stroke-width="2"/>
+                            <circle cx="125" cy="12" r="4" fill="#FF69B4"/>
+                            <circle cx="140" cy="8" r="5" fill="#87CEEB"/>
+                            <circle cx="155" cy="12" r="4" fill="#98FB98"/>
+                            <rect x="100" y="35" width="80" height="10" rx="2" fill="#FFD700" stroke="#DAA520" stroke-width="1"/>
+                        </g>
+                        <g id="crown-tiara" style="display:none;">
+                            <path d="M105 38 Q115 15 140 10 Q165 15 175 38" fill="none" stroke="#C0C0C0" stroke-width="4"/>
+                            <circle cx="140" cy="12" r="8" fill="#E0FFFF" stroke="#87CEEB" stroke-width="2"/>
+                            <circle cx="120" cy="22" r="5" fill="#FFB6C1"/>
+                            <circle cx="160" cy="22" r="5" fill="#FFB6C1"/>
+                        </g>
+                        <g id="crown-flower" style="display:none;">
+                            <circle cx="115" cy="25" r="10" fill="#FF69B4"/>
+                            <circle cx="140" cy="18" r="12" fill="#FFB6C1"/>
+                            <circle cx="165" cy="25" r="10" fill="#FF69B4"/>
+                            <circle cx="127" cy="30" r="8" fill="#FFC0CB"/>
+                            <circle cx="153" cy="30" r="8" fill="#FFC0CB"/>
+                            <circle cx="140" cy="20" r="5" fill="#FFD700"/>
+                        </g>
+                        <g id="crown-stars" style="display:none;">
+                            <polygon points="140,5 143,15 155,15 145,22 150,35 140,27 130,35 135,22 125,15 137,15" fill="#FFD700"/>
+                            <polygon points="115,18 117,25 125,25 119,30 122,38 115,33 108,38 111,30 105,25 113,25" fill="#FFD700" transform="scale(0.8) translate(20,5)"/>
+                            <polygon points="165,18 167,25 175,25 169,30 172,38 165,33 158,38 161,30 155,25 163,25" fill="#FFD700" transform="scale(0.8) translate(-15,5)"/>
+                        </g>
+                    </svg>
+
+                    <!-- Layer 7: Bijoux -->
+                    <svg class="princess-layer" id="jewelryLayer" viewBox="0 0 280 450">
+                        <g id="jewelry-none"></g>
+                        <g id="jewelry-pearl" style="display:none;">
+                            <!-- Collier perles -->
+                            <circle cx="115" cy="148" r="4" fill="#FFFAF0" stroke="#DDD" stroke-width="1"/>
+                            <circle cx="125" cy="152" r="4" fill="#FFFAF0" stroke="#DDD" stroke-width="1"/>
+                            <circle cx="140" cy="155" r="5" fill="#FFFAF0" stroke="#DDD" stroke-width="1"/>
+                            <circle cx="155" cy="152" r="4" fill="#FFFAF0" stroke="#DDD" stroke-width="1"/>
+                            <circle cx="165" cy="148" r="4" fill="#FFFAF0" stroke="#DDD" stroke-width="1"/>
+                            <!-- Boucles oreilles -->
+                            <circle cx="95" cy="100" r="5" fill="#FFFAF0" stroke="#DDD" stroke-width="1"/>
+                            <circle cx="185" cy="100" r="5" fill="#FFFAF0" stroke="#DDD" stroke-width="1"/>
+                        </g>
+                        <g id="jewelry-diamond" style="display:none;">
+                            <!-- Collier diamant -->
+                            <path d="M115 150 L140 165 L165 150" stroke="#87CEEB" stroke-width="2" fill="none"/>
+                            <polygon points="140,160 135,168 140,180 145,168" fill="#E0FFFF" stroke="#87CEEB" stroke-width="1"/>
+                            <!-- Boucles oreilles -->
+                            <polygon points="95,95 92,105 95,115 98,105" fill="#E0FFFF" stroke="#87CEEB" stroke-width="1"/>
+                            <polygon points="185,95 182,105 185,115 188,105" fill="#E0FFFF" stroke="#87CEEB" stroke-width="1"/>
+                        </g>
+                        <g id="jewelry-ruby" style="display:none;">
+                            <!-- Collier rubis -->
+                            <path d="M115 148 Q140 160 165 148" stroke="#FFD700" stroke-width="2" fill="none"/>
+                            <ellipse cx="140" cy="158" rx="8" ry="10" fill="#DC143C" stroke="#8B0000" stroke-width="1"/>
+                            <!-- Boucles oreilles -->
+                            <circle cx="95" cy="102" r="6" fill="#DC143C" stroke="#8B0000" stroke-width="1"/>
+                            <circle cx="185" cy="102" r="6" fill="#DC143C" stroke="#8B0000" stroke-width="1"/>
+                        </g>
+                        <g id="jewelry-emerald" style="display:none;">
+                            <!-- Collier émeraude -->
+                            <path d="M112 148 Q140 158 168 148" stroke="#FFD700" stroke-width="2" fill="none"/>
+                            <rect x="132" y="155" width="16" height="12" rx="2" fill="#50C878" stroke="#228B22" stroke-width="1"/>
+                            <!-- Boucles oreilles -->
+                            <rect x="91" y="97" width="8" height="10" rx="1" fill="#50C878" stroke="#228B22" stroke-width="1"/>
+                            <rect x="181" y="97" width="8" height="10" rx="1" fill="#50C878" stroke="#228B22" stroke-width="1"/>
+                        </g>
+                    </svg>
+
+                    <!-- Layer 8: Chaussures -->
+                    <svg class="princess-layer" id="shoesLayer" viewBox="0 0 280 450">
+                        <defs>
+                            <linearGradient id="glassShoe" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#E0FFFF;stop-opacity:0.9"/>
+                                <stop offset="50%" style="stop-color:#87CEEB;stop-opacity:0.6"/>
+                                <stop offset="100%" style="stop-color:#B0E0E6;stop-opacity:0.8"/>
+                            </linearGradient>
+                        </defs>
+                        <g id="shoes-glass">
+                            <path d="M95 432 Q85 435 80 440 Q78 445 85 448 L115 448 Q120 445 115 440 Q110 435 105 432 Z" fill="url(#glassShoe)" stroke="#ADD8E6" stroke-width="1"/>
+                            <ellipse cx="90" cy="437" rx="5" ry="3" fill="white" opacity="0.5"/>
+                            <path d="M175 432 Q165 435 160 440 Q158 445 165 448 L195 448 Q200 445 195 440 Q190 435 185 432 Z" fill="url(#glassShoe)" stroke="#ADD8E6" stroke-width="1"/>
+                            <ellipse cx="170" cy="437" rx="5" ry="3" fill="white" opacity="0.5"/>
+                        </g>
+                        <g id="shoes-pink" style="display:none;">
+                            <path d="M95 432 Q85 435 80 440 Q78 448 90 450 L115 450 Q125 448 120 440 Q115 435 105 432 Z" fill="#FF69B4" stroke="#DB7093" stroke-width="1"/>
+                            <ellipse cx="100" cy="442" rx="8" ry="3" fill="#FF1493"/>
+                            <path d="M175 432 Q165 435 160 440 Q158 448 170 450 L195 450 Q205 448 200 440 Q195 435 185 432 Z" fill="#FF69B4" stroke="#DB7093" stroke-width="1"/>
+                            <ellipse cx="180" cy="442" rx="8" ry="3" fill="#FF1493"/>
+                        </g>
+                        <g id="shoes-gold" style="display:none;">
+                            <path d="M95 432 Q82 438 80 445 Q82 452 95 452 L118 452 Q128 448 122 440 Q115 432 105 432 Z" fill="#FFD700" stroke="#DAA520" stroke-width="1"/>
+                            <circle cx="100" cy="440" r="4" fill="#FFF8DC"/>
+                            <path d="M175 432 Q162 438 160 445 Q162 452 175 452 L198 452 Q208 448 202 440 Q195 432 185 432 Z" fill="#FFD700" stroke="#DAA520" stroke-width="1"/>
+                            <circle cx="180" cy="440" r="4" fill="#FFF8DC"/>
+                        </g>
+                        <g id="shoes-red" style="display:none;">
+                            <path d="M95 430 Q80 435 78 445 L78 450 L120 450 L120 445 Q118 435 105 430 Z" fill="#DC143C" stroke="#8B0000" stroke-width="1"/>
+                            <rect x="85" y="432" width="25" height="5" fill="#8B0000"/>
+                            <path d="M175 430 Q160 435 158 445 L158 450 L200 450 L200 445 Q198 435 185 430 Z" fill="#DC143C" stroke="#8B0000" stroke-width="1"/>
+                            <rect x="165" y="432" width="25" height="5" fill="#8B0000"/>
+                        </g>
+                        <g id="shoes-blue" style="display:none;">
+                            <ellipse cx="97" cy="442" rx="22" ry="10" fill="#6495ED"/>
+                            <ellipse cx="97" cy="438" rx="15" ry="6" fill="#87CEEB"/>
+                            <ellipse cx="183" cy="442" rx="22" ry="10" fill="#6495ED"/>
+                            <ellipse cx="183" cy="438" rx="15" ry="6" fill="#87CEEB"/>
+                        </g>
+                    </svg>
+
+                    <!-- Layer 9: Accessoire -->
+                    <svg class="princess-layer" id="accessoryLayer" viewBox="0 0 280 450">
+                        <g id="acc-wand">
+                            <line x1="220" y1="280" x2="250" y2="200" stroke="#FFD700" stroke-width="6" stroke-linecap="round"/>
+                            <polygon points="250,200 245,185 250,170 265,180 260,195" fill="#FF69B4"/>
+                            <circle cx="252" cy="178" r="8" fill="#FFD700"/>
+                            <circle cx="252" cy="178" r="4" fill="#FFF"/>
+                            <!-- Étoiles -->
+                            <text x="240" y="165" font-size="15" fill="#FFD700">✨</text>
+                            <text x="260" y="190" font-size="12" fill="#FFD700">✨</text>
+                        </g>
+                        <g id="acc-fan" style="display:none;">
+                            <path d="M230 280 Q200 250 210 200 Q230 210 250 200 Q260 250 230 280" fill="#FF69B4" stroke="#C71585" stroke-width="2"/>
+                            <path d="M215 245 Q230 230 245 245" stroke="white" stroke-width="1" fill="none"/>
+                            <path d="M218 260 Q230 248 242 260" stroke="white" stroke-width="1" fill="none"/>
+                            <line x1="230" y1="280" x2="230" y2="320" stroke="#8B4513" stroke-width="4"/>
+                        </g>
+                        <g id="acc-flower" style="display:none;">
+                            <circle cx="60" cy="70" r="12" fill="#FF69B4"/>
+                            <circle cx="48" cy="58" r="10" fill="#FFB6C1"/>
+                            <circle cx="72" cy="58" r="10" fill="#FFB6C1"/>
+                            <circle cx="48" cy="78" r="10" fill="#FFB6C1"/>
+                            <circle cx="72" cy="78" r="10" fill="#FFB6C1"/>
+                            <circle cx="60" cy="68" r="6" fill="#FFD700"/>
+                        </g>
+                        <g id="acc-butterfly" style="display:none;">
+                            <ellipse cx="50" cy="120" rx="20" ry="15" fill="#E1BEE7" stroke="#9C27B0" stroke-width="1"/>
+                            <ellipse cx="80" cy="120" rx="20" ry="15" fill="#E1BEE7" stroke="#9C27B0" stroke-width="1"/>
+                            <ellipse cx="50" cy="135" rx="15" ry="10" fill="#CE93D8" stroke="#9C27B0" stroke-width="1"/>
+                            <ellipse cx="80" cy="135" rx="15" ry="10" fill="#CE93D8" stroke="#9C27B0" stroke-width="1"/>
+                            <ellipse cx="65" cy="125" rx="4" ry="15" fill="#4A148C"/>
+                            <line x1="62" y1="110" x2="55" y2="100" stroke="#4A148C" stroke-width="2"/>
+                            <line x1="68" y1="110" x2="75" y2="100" stroke="#4A148C" stroke-width="2"/>
+                        </g>
+                        <g id="acc-none" style="display:none;"></g>
+                    </svg>
+
+                    <!-- Layer 10: Compagnon -->
+                    <svg class="princess-layer" id="petLayer" viewBox="0 0 280 450" style="display:none;">
+                        <g id="pet-cat">
+                            <ellipse cx="45" cy="410" rx="25" ry="20" fill="#FFA500"/>
+                            <ellipse cx="45" cy="390" rx="18" ry="15" fill="#FFA500"/>
+                            <polygon points="30,380 35,365 42,378" fill="#FFA500"/>
+                            <polygon points="60,380 55,365 48,378" fill="#FFA500"/>
+                            <circle cx="38" cy="388" r="4" fill="#228B22"/>
+                            <circle cx="52" cy="388" r="4" fill="#228B22"/>
+                            <circle cx="38" cy="388" r="2" fill="black"/>
+                            <circle cx="52" cy="388" r="2" fill="black"/>
+                            <ellipse cx="45" cy="395" rx="3" ry="2" fill="#FF69B4"/>
+                            <path d="M70 400 Q80 390 85 410" stroke="#FFA500" stroke-width="6" fill="none" stroke-linecap="round"/>
+                        </g>
+                        <g id="pet-dog" style="display:none;">
+                            <ellipse cx="45" cy="415" rx="28" ry="18" fill="#D2691E"/>
+                            <ellipse cx="45" cy="392" rx="20" ry="18" fill="#D2691E"/>
+                            <ellipse cx="25" cy="382" rx="10" ry="15" fill="#8B4513"/>
+                            <ellipse cx="65" cy="382" rx="10" ry="15" fill="#8B4513"/>
+                            <circle cx="38" cy="390" r="5" fill="white"/>
+                            <circle cx="52" cy="390" r="5" fill="white"/>
+                            <circle cx="38" cy="391" r="3" fill="#4A3728"/>
+                            <circle cx="52" cy="391" r="3" fill="#4A3728"/>
+                            <ellipse cx="45" cy="400" rx="5" ry="4" fill="black"/>
+                            <path d="M38 408 Q45 415 52 408" stroke="#FF69B4" stroke-width="3" fill="none"/>
+                        </g>
+                        <g id="pet-bunny" style="display:none;">
+                            <ellipse cx="45" cy="415" rx="22" ry="18" fill="#FFF0F5"/>
+                            <ellipse cx="45" cy="395" rx="18" ry="16" fill="#FFF0F5"/>
+                            <ellipse cx="35" cy="365" rx="6" ry="22" fill="#FFF0F5"/>
+                            <ellipse cx="55" cy="365" rx="6" ry="22" fill="#FFF0F5"/>
+                            <ellipse cx="35" cy="365" rx="3" ry="15" fill="#FFB6C1"/>
+                            <ellipse cx="55" cy="365" rx="3" ry="15" fill="#FFB6C1"/>
+                            <circle cx="38" cy="392" r="4" fill="#FF69B4"/>
+                            <circle cx="52" cy="392" r="4" fill="#FF69B4"/>
+                            <circle cx="38" cy="391" r="2" fill="black"/>
+                            <circle cx="52" cy="391" r="2" fill="black"/>
+                            <ellipse cx="45" cy="400" rx="3" ry="2" fill="#FFB6C1"/>
+                            <line x1="20" y1="395" x2="35" y2="398" stroke="#DDD" stroke-width="1"/>
+                            <line x1="20" y1="400" x2="35" y2="400" stroke="#DDD" stroke-width="1"/>
+                            <line x1="55" y1="398" x2="70" y2="395" stroke="#DDD" stroke-width="1"/>
+                            <line x1="55" y1="400" x2="70" y2="400" stroke="#DDD" stroke-width="1"/>
+                        </g>
+                        <g id="pet-unicorn" style="display:none;">
+                            <ellipse cx="50" cy="415" rx="30" ry="20" fill="white"/>
+                            <ellipse cx="50" cy="390" rx="22" ry="18" fill="white"/>
+                            <polygon points="50,355 45,380 55,380" fill="#FFD700"/>
+                            <ellipse cx="35" cy="378" rx="8" ry="12" fill="white"/>
+                            <ellipse cx="65" cy="378" rx="8" ry="12" fill="white"/>
+                            <circle cx="42" cy="388" r="4" fill="#9C27B0"/>
+                            <circle cx="58" cy="388" r="4" fill="#9C27B0"/>
+                            <path d="M75 395 Q90 380 95 400 Q100 420 85 425" stroke="linear-gradient(#FF69B4,#9C27B0,#2196F3)" stroke-width="4" fill="none"/>
+                            <path d="M75 395 Q90 380 95 400" stroke="#FF69B4" stroke-width="3" fill="none"/>
+                            <path d="M78 398 Q92 385 96 403" stroke="#9C27B0" stroke-width="3" fill="none"/>
+                            <path d="M80 401 Q94 390 97 407" stroke="#2196F3" stroke-width="3" fill="none"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="action-btn btn-magic" onclick="randomize()">Magie!</button>
+                <button class="action-btn btn-photo" onclick="takePhoto()">Photo!</button>
+                <button class="action-btn btn-reset" onclick="resetAll()">Nouveau</button>
+            </div>
+        </div>
+
+        <div class="options-panel">
+            <!-- Décor -->
+            <div class="category">
+                <h3>Décor</h3>
+                <div class="options" id="bgOptions">
+                    <button class="option-btn selected" onclick="setBackground('castle', this)" style="background: linear-gradient(#87CEEB, #90EE90);"></button>
+                    <button class="option-btn" onclick="setBackground('ballroom', this)" style="background: linear-gradient(#2c1654, #c9a227);"></button>
+                    <button class="option-btn" onclick="setBackground('garden', this)" style="background: linear-gradient(#FFB7C5, #81C784);"></button>
+                    <button class="option-btn" onclick="setBackground('winter', this)" style="background: linear-gradient(#E3F2FD, #FFF);"></button>
+                    <button class="option-btn" onclick="setBackground('sunset', this)" style="background: linear-gradient(#FF6B6B, #FFD93D, #4CAF50);"></button>
+                </div>
+            </div>
+
+            <!-- Peau -->
+            <div class="category">
+                <h3>Teint</h3>
+                <div class="options" id="skinOptions">
+                    <button class="option-btn color-btn selected" onclick="setSkin('#FFE4C4', this)" style="background: #FFE4C4;"></button>
+                    <button class="option-btn color-btn" onclick="setSkin('#DEB887', this)" style="background: #DEB887;"></button>
+                    <button class="option-btn color-btn" onclick="setSkin('#D2A679', this)" style="background: #D2A679;"></button>
+                    <button class="option-btn color-btn" onclick="setSkin('#8D5524', this)" style="background: #8D5524;"></button>
+                </div>
+            </div>
+
+            <!-- Yeux -->
+            <div class="category">
+                <h3>Yeux</h3>
+                <div class="options" id="eyeOptions">
+                    <button class="option-btn color-btn selected" onclick="setEyes('#4A3728', this)" style="background: #4A3728;"></button>
+                    <button class="option-btn color-btn" onclick="setEyes('#4169E1', this)" style="background: #4169E1;"></button>
+                    <button class="option-btn color-btn" onclick="setEyes('#228B22', this)" style="background: #228B22;"></button>
+                    <button class="option-btn color-btn" onclick="setEyes('#9932CC', this)" style="background: #9932CC;"></button>
+                </div>
+            </div>
+
+            <!-- Cheveux -->
+            <div class="category">
+                <h3>Cheveux</h3>
+                <div class="options" id="hairOptions">
+                    <button class="option-btn color-btn selected" onclick="setHair('Blonde', this)" style="background: linear-gradient(#FFE135, #FFA500);"></button>
+                    <button class="option-btn color-btn" onclick="setHair('Brown', this)" style="background: linear-gradient(#8B4513, #5D3A1A);"></button>
+                    <button class="option-btn color-btn" onclick="setHair('Black', this)" style="background: linear-gradient(#2C2C2C, #0D0D0D);"></button>
+                    <button class="option-btn color-btn" onclick="setHair('Red', this)" style="background: linear-gradient(#DC143C, #8B0000);"></button>
+                    <button class="option-btn color-btn" onclick="setHair('Pink', this)" style="background: linear-gradient(#FF69B4, #DB7093);"></button>
+                    <button class="option-btn color-btn" onclick="setHair('Blue', this)" style="background: linear-gradient(#00BFFF, #1E90FF);"></button>
+                </div>
+            </div>
+
+            <!-- Couronne -->
+            <div class="category">
+                <h3>Couronne</h3>
+                <div class="options" id="crownOptions">
+                    <button class="option-btn selected" onclick="setCrown('classic', this)">
+                        <svg viewBox="0 0 50 40"><path d="M5 35 L10 10 L18 25 L25 5 L32 25 L40 10 L45 35 Z" fill="#FFD700" stroke="#DAA520"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setCrown('tiara', this)">
+                        <svg viewBox="0 0 50 40"><path d="M8 35 Q15 10 25 5 Q35 10 42 35" fill="none" stroke="#C0C0C0" stroke-width="3"/><circle cx="25" cy="10" r="6" fill="#E0FFFF"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setCrown('flower', this)">
+                        <svg viewBox="0 0 50 40"><circle cx="15" cy="22" r="8" fill="#FF69B4"/><circle cx="25" cy="15" r="10" fill="#FFB6C1"/><circle cx="35" cy="22" r="8" fill="#FF69B4"/><circle cx="25" cy="17" r="4" fill="#FFD700"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setCrown('stars', this)">
+                        <svg viewBox="0 0 50 40"><polygon points="25,5 28,15 38,15 30,22 33,32 25,25 17,32 20,22 12,15 22,15" fill="#FFD700"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Style Robe -->
+            <div class="category">
+                <h3>Style Robe</h3>
+                <div class="options" id="dressStyleOptions">
+                    <button class="option-btn selected" onclick="setDressStyle('ball', this)">
+                        <svg viewBox="0 0 50 50"><ellipse cx="25" cy="40" rx="20" ry="8" fill="#FF69B4"/><path d="M15 20 L15 32 Q25 35 35 32 L35 20 Q30 18 25 18 Q20 18 15 20" fill="#FF69B4"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setDressStyle('mermaid', this)">
+                        <svg viewBox="0 0 50 50"><path d="M18 15 Q15 25 12 45 L38 45 Q35 25 32 15 Q28 13 25 13 Q22 13 18 15" fill="#FF69B4"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setDressStyle('short', this)">
+                        <svg viewBox="0 0 50 50"><path d="M18 15 L18 25 Q25 28 32 25 L32 15" fill="#FF69B4"/><path d="M15 25 Q10 38 8 45 L42 45 Q40 38 35 25" fill="#FF69B4"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setDressStyle('medieval', this)">
+                        <svg viewBox="0 0 50 50"><path d="M18 12 L15 25 L10 48 L40 48 L35 25 L32 12" fill="#FF69B4"/><line x1="25" y1="15" x2="25" y2="40" stroke="#8B4513" stroke-width="1.5"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Couleur Robe -->
+            <div class="category">
+                <h3>Couleur Robe</h3>
+                <div class="options" id="dressColorOptions">
+                    <button class="option-btn color-btn selected" onclick="setDressColor('Pink', this)" style="background: linear-gradient(#FF69B4, #DB7093);"></button>
+                    <button class="option-btn color-btn" onclick="setDressColor('Blue', this)" style="background: linear-gradient(#87CEEB, #4169E1);"></button>
+                    <button class="option-btn color-btn" onclick="setDressColor('Purple', this)" style="background: linear-gradient(#DDA0DD, #9370DB);"></button>
+                    <button class="option-btn color-btn" onclick="setDressColor('Green', this)" style="background: linear-gradient(#98FB98, #3CB371);"></button>
+                    <button class="option-btn color-btn" onclick="setDressColor('Gold', this)" style="background: linear-gradient(#FFD700, #DAA520);"></button>
+                    <button class="option-btn color-btn" onclick="setDressColor('Red', this)" style="background: linear-gradient(#FF6B6B, #DC143C);"></button>
+                    <button class="option-btn color-btn" onclick="setDressColor('White', this)" style="background: linear-gradient(#FFF, #F0F0F0); border-color: #ccc;"></button>
+                    <button class="option-btn color-btn" onclick="setDressColor('Cyan', this)" style="background: linear-gradient(#E0FFFF, #00CED1);"></button>
+                </div>
+            </div>
+
+            <!-- Bijoux -->
+            <div class="category">
+                <h3>Bijoux</h3>
+                <div class="options" id="jewelryOptions">
+                    <button class="option-btn selected" onclick="setJewelry('none', this)">
+                        <svg viewBox="0 0 50 50"><line x1="10" y1="10" x2="40" y2="40" stroke="#ccc" stroke-width="3"/><line x1="40" y1="10" x2="10" y2="40" stroke="#ccc" stroke-width="3"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setJewelry('pearl', this)">
+                        <svg viewBox="0 0 50 50"><circle cx="15" cy="25" r="6" fill="#FFFAF0" stroke="#DDD"/><circle cx="25" cy="28" r="7" fill="#FFFAF0" stroke="#DDD"/><circle cx="35" cy="25" r="6" fill="#FFFAF0" stroke="#DDD"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setJewelry('diamond', this)">
+                        <svg viewBox="0 0 50 50"><polygon points="25,10 15,25 25,40 35,25" fill="#E0FFFF" stroke="#87CEEB" stroke-width="2"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setJewelry('ruby', this)">
+                        <svg viewBox="0 0 50 50"><ellipse cx="25" cy="25" rx="12" ry="15" fill="#DC143C" stroke="#8B0000" stroke-width="2"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setJewelry('emerald', this)">
+                        <svg viewBox="0 0 50 50"><rect x="12" y="12" width="26" height="26" rx="3" fill="#50C878" stroke="#228B22" stroke-width="2"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chaussures -->
+            <div class="category">
+                <h3>Chaussures</h3>
+                <div class="options" id="shoesOptions">
+                    <button class="option-btn selected" onclick="setShoes('glass', this)">
+                        <svg viewBox="0 0 50 50"><path d="M10 35 Q5 40 8 45 L35 45 Q40 42 35 38 Q25 32 20 35 Z" fill="url(#glassShoe)" stroke="#ADD8E6"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setShoes('pink', this)">
+                        <svg viewBox="0 0 50 50"><path d="M10 35 Q5 40 8 45 L35 45 Q40 42 35 38 Q25 32 20 35 Z" fill="#FF69B4" stroke="#DB7093"/><ellipse cx="22" cy="40" rx="8" ry="3" fill="#FF1493"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setShoes('gold', this)">
+                        <svg viewBox="0 0 50 50"><path d="M10 35 Q5 42 10 48 L38 48 Q45 42 38 35 Q28 30 20 35 Z" fill="#FFD700" stroke="#DAA520"/><circle cx="22" cy="40" r="4" fill="#FFF8DC"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setShoes('red', this)">
+                        <svg viewBox="0 0 50 50"><path d="M12 32 Q5 38 5 45 L5 48 L42 48 L42 45 Q42 38 35 32 Z" fill="#DC143C" stroke="#8B0000"/><rect x="15" y="34" width="20" height="4" fill="#8B0000"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setShoes('blue', this)">
+                        <svg viewBox="0 0 50 50"><ellipse cx="25" cy="40" rx="18" ry="8" fill="#6495ED"/><ellipse cx="25" cy="37" rx="12" ry="5" fill="#87CEEB"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Accessoire -->
+            <div class="category">
+                <h3>Accessoire</h3>
+                <div class="options" id="accOptions">
+                    <button class="option-btn selected" onclick="setAccessory('wand', this)">
+                        <svg viewBox="0 0 50 50"><line x1="10" y1="45" x2="35" y2="15" stroke="#FFD700" stroke-width="4"/><polygon points="35,15 30,8 35,2 42,8" fill="#FF69B4"/><text x="38" y="12" font-size="10">✨</text></svg>
+                    </button>
+                    <button class="option-btn" onclick="setAccessory('fan', this)">
+                        <svg viewBox="0 0 50 50"><path d="M25 45 Q5 30 15 10 Q25 15 35 10 Q45 30 25 45" fill="#FF69B4" stroke="#C71585"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setAccessory('flower', this)">
+                        <svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="10" fill="#FF69B4"/><circle cx="15" cy="18" r="8" fill="#FFB6C1"/><circle cx="35" cy="18" r="8" fill="#FFB6C1"/><circle cx="15" cy="32" r="8" fill="#FFB6C1"/><circle cx="35" cy="32" r="8" fill="#FFB6C1"/><circle cx="25" cy="25" r="5" fill="#FFD700"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setAccessory('butterfly', this)">
+                        <svg viewBox="0 0 50 50"><ellipse cx="18" cy="22" rx="12" ry="10" fill="#E1BEE7"/><ellipse cx="32" cy="22" rx="12" ry="10" fill="#E1BEE7"/><ellipse cx="18" cy="32" rx="8" ry="6" fill="#CE93D8"/><ellipse cx="32" cy="32" rx="8" ry="6" fill="#CE93D8"/><ellipse cx="25" cy="27" rx="3" ry="10" fill="#4A148C"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setAccessory('none', this)">
+                        <svg viewBox="0 0 50 50"><line x1="10" y1="10" x2="40" y2="40" stroke="#ccc" stroke-width="3"/><line x1="40" y1="10" x2="10" y2="40" stroke="#ccc" stroke-width="3"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ailes -->
+            <div class="category">
+                <h3>Ailes</h3>
+                <div class="options" id="wingsOptions">
+                    <button class="option-btn selected" onclick="setWings(false, this)">
+                        <svg viewBox="0 0 50 50"><line x1="10" y1="10" x2="40" y2="40" stroke="#ccc" stroke-width="3"/><line x1="40" y1="10" x2="10" y2="40" stroke="#ccc" stroke-width="3"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setWings(true, this)">
+                        <svg viewBox="0 0 50 50"><ellipse cx="15" cy="25" rx="12" ry="18" fill="#E1BEE7" opacity="0.7"/><ellipse cx="35" cy="25" rx="12" ry="18" fill="#E1BEE7" opacity="0.7"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Compagnon -->
+            <div class="category">
+                <h3>Compagnon</h3>
+                <div class="options" id="petOptions">
+                    <button class="option-btn selected" onclick="setPet('none', this)">
+                        <svg viewBox="0 0 50 50"><line x1="10" y1="10" x2="40" y2="40" stroke="#ccc" stroke-width="3"/><line x1="40" y1="10" x2="10" y2="40" stroke="#ccc" stroke-width="3"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setPet('cat', this)">
+                        <svg viewBox="0 0 50 50"><ellipse cx="25" cy="32" rx="15" ry="12" fill="#FFA500"/><ellipse cx="25" cy="20" rx="12" ry="10" fill="#FFA500"/><polygon points="15,15 18,5 22,14" fill="#FFA500"/><polygon points="35,15 32,5 28,14" fill="#FFA500"/><circle cx="20" cy="18" r="3" fill="#228B22"/><circle cx="30" cy="18" r="3" fill="#228B22"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setPet('dog', this)">
+                        <svg viewBox="0 0 50 50"><ellipse cx="25" cy="35" rx="18" ry="12" fill="#D2691E"/><ellipse cx="25" cy="22" rx="14" ry="12" fill="#D2691E"/><ellipse cx="12" cy="15" rx="6" ry="10" fill="#8B4513"/><ellipse cx="38" cy="15" rx="6" ry="10" fill="#8B4513"/><circle cx="20" cy="20" r="3" fill="white"/><circle cx="30" cy="20" r="3" fill="white"/><ellipse cx="25" cy="28" rx="4" ry="3" fill="black"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setPet('bunny', this)">
+                        <svg viewBox="0 0 50 50"><ellipse cx="25" cy="35" rx="14" ry="12" fill="#FFF0F5"/><ellipse cx="25" cy="24" rx="12" ry="10" fill="#FFF0F5"/><ellipse cx="18" cy="8" rx="4" ry="14" fill="#FFF0F5"/><ellipse cx="32" cy="8" rx="4" ry="14" fill="#FFF0F5"/><ellipse cx="18" cy="8" rx="2" ry="10" fill="#FFB6C1"/><ellipse cx="32" cy="8" rx="2" ry="10" fill="#FFB6C1"/><circle cx="20" cy="22" r="2" fill="#FF69B4"/><circle cx="30" cy="22" r="2" fill="#FF69B4"/></svg>
+                    </button>
+                    <button class="option-btn" onclick="setPet('unicorn', this)">
+                        <svg viewBox="0 0 50 50"><ellipse cx="25" cy="35" rx="18" ry="12" fill="white"/><ellipse cx="25" cy="22" rx="14" ry="12" fill="white"/><polygon points="25,2 22,18 28,18" fill="#FFD700"/><circle cx="20" cy="20" r="3" fill="#9C27B0"/><circle cx="30" cy="20" r="3" fill="#9C27B0"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Photo -->
+    <div class="modal" id="photoModal">
+        <div class="modal-content">
+            <h2>Photo de <span id="photoName">la Princesse</span>!</h2>
+            <p style="font-size: 1.2em; color: #666;">Elle est magnifique!</p>
+            <div style="font-size: 80px; margin: 20px;">👸💖✨</div>
+            <button class="modal-close" onclick="closePhoto()">Super!</button>
+        </div>
+    </div>
+
+    <div id="effects"></div>
+
+    <script>
+        // État actuel
+        let state = {
+            background: 'castle',
+            skin: '#FFE4C4',
+            eyes: '#4A3728',
+            hair: 'Blonde',
+            crown: 'classic',
+            dressStyle: 'ball',
+            dressColor: 'Pink',
+            jewelry: 'none',
+            shoes: 'glass',
+            accessory: 'wand',
+            wings: false,
+            pet: 'none'
+        };
+
+        function selectBtn(btn) {
+            const parent = btn.closest('.options');
+            parent.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            sparkle(btn);
+        }
+
+        function setBackground(bg, btn) {
+            selectBtn(btn);
+            state.background = bg;
+            document.body.className = 'bg-' + bg;
+            document.getElementById('bgDeco').className = 'bg-deco ' + bg + '-deco';
+        }
+
+        function setSkin(color, btn) {
+            selectBtn(btn);
+            state.skin = color;
+            document.querySelectorAll('.skin-color').forEach(el => {
+                el.setAttribute('fill', color);
+            });
+        }
+
+        function setEyes(color, btn) {
+            selectBtn(btn);
+            state.eyes = color;
+            document.querySelectorAll('.eye-color').forEach(el => {
+                el.setAttribute('fill', color);
+            });
+        }
+
+        function setHair(color, btn) {
+            selectBtn(btn);
+            state.hair = color;
+            const gradientId = 'hair' + color;
+            document.querySelectorAll('.hair-color').forEach(el => {
+                el.setAttribute('fill', 'url(#' + gradientId + ')');
+            });
+            // Mettre à jour aussi les cheveux arrière
+            document.querySelectorAll('#hair-long path').forEach(el => {
+                el.setAttribute('fill', 'url(#' + gradientId + ')');
+            });
+        }
+
+        function setCrown(type, btn) {
+            selectBtn(btn);
+            state.crown = type;
+            document.querySelectorAll('#crownLayer > g').forEach(g => {
+                g.style.display = 'none';
+            });
+            document.getElementById('crown-' + type).style.display = 'block';
+        }
+
+        function setDressStyle(style, btn) {
+            selectBtn(btn);
+            state.dressStyle = style;
+            document.querySelectorAll('.dress-style').forEach(g => {
+                g.style.display = 'none';
+            });
+            document.getElementById('dress-' + style).style.display = 'block';
+            // Réappliquer la couleur
+            setDressColorOnly(state.dressColor);
+        }
+
+        function setDressColor(color, btn) {
+            selectBtn(btn);
+            state.dressColor = color;
+            setDressColorOnly(color);
+        }
+
+        function setDressColorOnly(color) {
+            const gradientId = 'dress' + color;
+            document.querySelectorAll('.dress-color').forEach(el => {
+                el.setAttribute('fill', 'url(#' + gradientId + ')');
+            });
+        }
+
+        function setJewelry(type, btn) {
+            selectBtn(btn);
+            state.jewelry = type;
+            document.querySelectorAll('#jewelryLayer > g').forEach(g => {
+                g.style.display = 'none';
+            });
+            document.getElementById('jewelry-' + type).style.display = 'block';
+        }
+
+        function setShoes(type, btn) {
+            selectBtn(btn);
+            state.shoes = type;
+            document.querySelectorAll('#shoesLayer > g').forEach(g => {
+                g.style.display = 'none';
+            });
+            document.getElementById('shoes-' + type).style.display = 'block';
+        }
+
+        function setAccessory(type, btn) {
+            selectBtn(btn);
+            state.accessory = type;
+            document.querySelectorAll('#accessoryLayer > g').forEach(g => {
+                g.style.display = 'none';
+            });
+            document.getElementById('acc-' + type).style.display = 'block';
+        }
+
+        function setWings(show, btn) {
+            selectBtn(btn);
+            state.wings = show;
+            document.getElementById('wingsLayer').style.display = show ? 'block' : 'none';
+        }
+
+        function setPet(type, btn) {
+            selectBtn(btn);
+            state.pet = type;
+            const petLayer = document.getElementById('petLayer');
+            if (type === 'none') {
+                petLayer.style.display = 'none';
+            } else {
+                petLayer.style.display = 'block';
+                document.querySelectorAll('#petLayer > g').forEach(g => {
+                    g.style.display = 'none';
+                });
+                document.getElementById('pet-' + type).style.display = 'block';
+            }
+        }
+
+        function sparkle(element) {
+            const rect = element.getBoundingClientRect();
+            const effects = document.getElementById('effects');
+            const emojis = ['✨', '⭐', '💫', '🌟', '💖'];
+
+            for (let i = 0; i < 5; i++) {
+                const s = document.createElement('div');
+                s.className = 'sparkle';
+                s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                s.style.left = (rect.left + Math.random() * rect.width) + 'px';
+                s.style.top = (rect.top + Math.random() * rect.height) + 'px';
+                s.style.fontSize = (15 + Math.random() * 15) + 'px';
+                effects.appendChild(s);
+                setTimeout(() => s.remove(), 1000);
+            }
+        }
+
+        function confetti() {
+            const effects = document.getElementById('effects');
+            const colors = ['#FF69B4', '#FFD700', '#87CEEB', '#98FB98', '#DDA0DD', '#FF6B6B'];
+
+            for (let i = 0; i < 40; i++) {
+                setTimeout(() => {
+                    const c = document.createElement('div');
+                    c.className = 'confetti';
+                    c.style.left = Math.random() * window.innerWidth + 'px';
+                    c.style.top = '-20px';
+                    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                    c.style.width = (5 + Math.random() * 10) + 'px';
+                    c.style.height = (5 + Math.random() * 10) + 'px';
+                    effects.appendChild(c);
+                    setTimeout(() => c.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        function randomize() {
+            const bgs = ['castle', 'ballroom', 'garden', 'winter', 'sunset'];
+            const skins = ['#FFE4C4', '#DEB887', '#D2A679', '#8D5524'];
+            const eyes = ['#4A3728', '#4169E1', '#228B22', '#9932CC'];
+            const hairs = ['Blonde', 'Brown', 'Black', 'Red', 'Pink', 'Blue'];
+            const crowns = ['classic', 'tiara', 'flower', 'stars'];
+            const dressStyles = ['ball', 'mermaid', 'short', 'medieval'];
+            const dressColors = ['Pink', 'Blue', 'Purple', 'Green', 'Gold', 'Red', 'White', 'Cyan'];
+            const jewelries = ['none', 'pearl', 'diamond', 'ruby', 'emerald'];
+            const shoesArr = ['glass', 'pink', 'gold', 'red', 'blue'];
+            const accessories = ['wand', 'fan', 'flower', 'butterfly', 'none'];
+            const pets = ['none', 'cat', 'dog', 'bunny', 'unicorn'];
+
+            const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+            // Appliquer aléatoirement
+            document.body.className = 'bg-' + pick(bgs);
+
+            const skin = pick(skins);
+            document.querySelectorAll('.skin-color').forEach(el => el.setAttribute('fill', skin));
+
+            const eye = pick(eyes);
+            document.querySelectorAll('.eye-color').forEach(el => el.setAttribute('fill', eye));
+
+            const hair = pick(hairs);
+            document.querySelectorAll('#hair-long path').forEach(el => el.setAttribute('fill', 'url(#hair' + hair + ')'));
+            document.querySelectorAll('.hair-color').forEach(el => el.setAttribute('fill', 'url(#hair' + hair + ')'));
+
+            const crown = pick(crowns);
+            document.querySelectorAll('#crownLayer > g').forEach(g => g.style.display = 'none');
+            document.getElementById('crown-' + crown).style.display = 'block';
+
+            const dressStyle = pick(dressStyles);
+            document.querySelectorAll('.dress-style').forEach(g => g.style.display = 'none');
+            document.getElementById('dress-' + dressStyle).style.display = 'block';
+
+            const dressColor = pick(dressColors);
+            document.querySelectorAll('.dress-color').forEach(el => el.setAttribute('fill', 'url(#dress' + dressColor + ')'));
+
+            const jewelry = pick(jewelries);
+            document.querySelectorAll('#jewelryLayer > g').forEach(g => g.style.display = 'none');
+            document.getElementById('jewelry-' + jewelry).style.display = 'block';
+
+            const shoes = pick(shoesArr);
+            document.querySelectorAll('#shoesLayer > g').forEach(g => g.style.display = 'none');
+            document.getElementById('shoes-' + shoes).style.display = 'block';
+
+            const acc = pick(accessories);
+            document.querySelectorAll('#accessoryLayer > g').forEach(g => g.style.display = 'none');
+            document.getElementById('acc-' + acc).style.display = 'block';
+
+            const wings = Math.random() > 0.7;
+            document.getElementById('wingsLayer').style.display = wings ? 'block' : 'none';
+
+            const pet = pick(pets);
+            const petLayer = document.getElementById('petLayer');
+            if (pet === 'none') {
+                petLayer.style.display = 'none';
+            } else {
+                petLayer.style.display = 'block';
+                document.querySelectorAll('#petLayer > g').forEach(g => g.style.display = 'none');
+                document.getElementById('pet-' + pet).style.display = 'block';
+            }
+
+            // Retirer les sélections visuelles
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+
+            confetti();
+        }
+
+        function takePhoto() {
+            const name = document.getElementById('princessName').value || 'la Princesse';
+            document.getElementById('photoName').textContent = name;
+            document.getElementById('photoModal').style.display = 'flex';
+            confetti();
+        }
+
+        function closePhoto() {
+            document.getElementById('photoModal').style.display = 'none';
+        }
+
+        function resetAll() {
+            location.reload();
+        }
+
+        // Animation de bienvenue
+        window.onload = function() {
+            setTimeout(confetti, 500);
+        };
+    </script>
+</body>
+</html>

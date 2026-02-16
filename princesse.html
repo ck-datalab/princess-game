@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Habille la Princesse!</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            touch-action: manipulation;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ffecd2 100%);
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, #e91e8c, #ff69b4);
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .logo { font-size: 1.3em; color: white; font-weight: bold; text-shadow: 2px 2px 0 #c71585; }
+        .header-btns { display: flex; gap: 8px; }
+        .header-btn {
+            width: 45px; height: 45px; border-radius: 50%; border: none;
+            cursor: pointer; font-size: 1.4em; display: flex;
+            align-items: center; justify-content: center; transition: transform 0.2s;
+        }
+        .header-btn:active { transform: scale(0.9); }
+        .btn-magic { background: linear-gradient(135deg, #FFD700, #FFA500); }
+        .btn-reset { background: linear-gradient(135deg, #87CEEB, #4DA6FF); }
+
+        /* MAIN AREA */
+        .main-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            overflow: hidden;
+        }
+
+        /* PRINCESS */
+        .princess-frame {
+            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 100%);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            border: 4px solid #ff69b4;
+        }
+        .princess {
+            position: relative;
+            width: 180px;
+            height: 320px;
+        }
+
+        /* Princess elements */
+        .head {
+            width: 70px; height: 80px;
+            background: #ffe4c4;
+            border-radius: 50% 50% 45% 45%;
+            position: absolute;
+            top: 35px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+        .eyes {
+            position: absolute; top: 30px; width: 100%;
+            display: flex; justify-content: center; gap: 18px;
+        }
+        .eye {
+            width: 12px; height: 16px;
+            background: #4a3728;
+            border-radius: 50%;
+            position: relative;
+        }
+        .eye::after {
+            content: ''; position: absolute;
+            width: 4px; height: 4px;
+            background: white; border-radius: 50%;
+            top: 3px; left: 2px;
+        }
+        .mouth {
+            position: absolute; bottom: 18px; left: 50%;
+            transform: translateX(-50%);
+            width: 18px; height: 9px;
+            border-bottom: 3px solid #e91e8c;
+            border-radius: 0 0 18px 18px;
+        }
+        .cheeks { position: absolute; top: 42px; width: 100%; }
+        .cheek {
+            width: 12px; height: 8px;
+            background: #ffb6c1;
+            border-radius: 50%;
+            position: absolute;
+        }
+        .cheek.left { left: 5px; }
+        .cheek.right { right: 5px; }
+
+        .hair {
+            position: absolute; top: 22px; left: 50%;
+            transform: translateX(-50%); z-index: 5;
+        }
+        .hair-style {
+            width: 90px; height: 105px;
+            border-radius: 45px 45px 28px 28px;
+        }
+        .hair-blonde { background: #FFD700; }
+        .hair-brown { background: #8B4513; }
+        .hair-red { background: #FF6347; }
+        .hair-black { background: #2c1810; }
+
+        .crown {
+            position: absolute; top: 0; left: 50%;
+            transform: translateX(-50%);
+            z-index: 20; font-size: 42px;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.3));
+        }
+
+        .dress {
+            position: absolute; top: 115px; left: 50%;
+            transform: translateX(-50%); z-index: 8;
+        }
+        .dress-shape {
+            width: 0; height: 0;
+            border-left: 70px solid transparent;
+            border-right: 70px solid transparent;
+            border-bottom: 160px solid currentColor;
+            position: relative;
+        }
+        .dress-shape::before {
+            content: ''; position: absolute;
+            top: 0; left: -35px;
+            width: 70px; height: 45px;
+            background: currentColor;
+            border-radius: 10px 10px 0 0;
+        }
+        .dress-pink { color: #FF69B4; }
+        .dress-blue { color: #6495ED; }
+        .dress-purple { color: #9370DB; }
+        .dress-green { color: #3CB371; }
+
+        .shoes {
+            position: absolute; bottom: 0; left: 50%;
+            transform: translateX(-50%);
+            display: flex; gap: 25px; z-index: 15;
+        }
+        .shoe { width: 26px; height: 18px; border-radius: 50%; }
+        .shoes-pink .shoe { background: #FF1493; }
+        .shoes-gold .shoe { background: #FFD700; }
+        .shoes-silver .shoe { background: #C0C0C0; }
+        .shoes-red .shoe { background: #FF0000; }
+
+        .accessory {
+            position: absolute; z-index: 25; font-size: 28px;
+        }
+        .acc-wand { top: 130px; right: -18px; transform: rotate(-30deg); }
+        .acc-flower { top: 55px; right: 15px; font-size: 22px; }
+        .acc-heart { top: 140px; left: -8px; font-size: 30px; }
+        .acc-butterfly { top: 130px; right: -18px; }
+
+        /* OPTIONS PANEL */
+        .options-panel {
+            position: absolute;
+            bottom: 70px; left: 0; right: 0;
+            background: rgba(255,255,255,0.95);
+            border-radius: 25px 25px 0 0;
+            padding: 15px;
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.15);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 50;
+            max-height: 45vh;
+            overflow-y: auto;
+        }
+        .options-panel.active { transform: translateY(0); }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            justify-items: center;
+        }
+        .opt {
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            border: 4px solid #ddd;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: white;
+        }
+        .opt:active { transform: scale(0.9); }
+        .opt.sel { border-color: #e91e8c; box-shadow: 0 0 15px rgba(233,30,99,0.5); }
+        .close-panel {
+            position: absolute; top: 10px; right: 15px;
+            width: 35px; height: 35px; border-radius: 50%;
+            border: none; background: #f0f0f0;
+            cursor: pointer; font-size: 1.3em;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .cat-title {
+            text-align: center; color: #e91e8c;
+            font-weight: bold; margin-bottom: 15px; font-size: 1.2em;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: linear-gradient(180deg, #fff, #f8f8f8);
+            padding: 10px 8px;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            box-shadow: 0 -3px 15px rgba(0,0,0,0.12);
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .nav-btn {
+            width: 55px; height: 55px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f5;
+            font-size: 28px;
+        }
+        .nav-btn:active { transform: scale(0.9); }
+        .nav-btn.active {
+            background: linear-gradient(135deg, #FF69B4, #e91e63);
+            border-color: #c71585;
+            box-shadow: 0 4px 15px rgba(233,30,99,0.4);
+        }
+
+        /* EFFECTS */
+        #fx { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
+        .star {
+            position: fixed;
+            animation: twinkle 1s ease-out forwards;
+            pointer-events: none;
+        }
+        @keyframes twinkle {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.5) rotate(180deg); opacity: 1; }
+            100% { transform: scale(0) rotate(360deg); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            .princess { transform: scale(0.85); }
+            .nav-btn { width: 48px; height: 48px; font-size: 24px; }
+            .opt { width: 52px; height: 52px; font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Princesse</div>
+    <div class="header-btns">
+        <button class="header-btn btn-magic" onclick="magic()" title="Magie">✨</button>
+        <button class="header-btn btn-reset" onclick="reset()" title="Nouveau">🔄</button>
+    </div>
+</header>
+
+<div class="main-area">
+    <div class="princess-frame">
+        <div class="princess">
+            <div class="hair">
+                <div id="hair" class="hair-style hair-blonde"></div>
+            </div>
+            <div id="crown" class="crown">👑</div>
+            <div class="head">
+                <div class="eyes">
+                    <div class="eye"></div>
+                    <div class="eye"></div>
+                </div>
+                <div class="cheeks">
+                    <div class="cheek left"></div>
+                    <div class="cheek right"></div>
+                </div>
+                <div class="mouth"></div>
+            </div>
+            <div class="dress">
+                <div id="dress" class="dress-shape dress-pink"></div>
+            </div>
+            <div id="shoes" class="shoes shoes-pink">
+                <div class="shoe"></div>
+                <div class="shoe"></div>
+            </div>
+            <div id="accessory" class="accessory acc-wand">✨</div>
+        </div>
+    </div>
+</div>
+
+<!-- OPTIONS PANEL -->
+<div class="options-panel" id="optPanel">
+    <button class="close-panel" onclick="closePanel()">✕</button>
+    <div class="cat-title" id="catTitle">Robe</div>
+    <div class="options-grid" id="optGrid"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <button class="nav-btn active" data-cat="dress" onclick="showCat('dress',this)">👗</button>
+    <button class="nav-btn" data-cat="hair" onclick="showCat('hair',this)">💇</button>
+    <button class="nav-btn" data-cat="crown" onclick="showCat('crown',this)">👑</button>
+    <button class="nav-btn" data-cat="shoes" onclick="showCat('shoes',this)">👠</button>
+    <button class="nav-btn" data-cat="acc" onclick="showCat('acc',this)">✨</button>
+</nav>
+
+<div id="fx"></div>
+
+<script>
+const opts = {
+    dress: [
+        {id:'pink', color:'#FF69B4', icon:'👗'},
+        {id:'blue', color:'#6495ED', icon:'👗'},
+        {id:'purple', color:'#9370DB', icon:'👗'},
+        {id:'green', color:'#3CB371', icon:'👗'}
+    ],
+    hair: [
+        {id:'blonde', color:'#FFD700', icon:'💛'},
+        {id:'brown', color:'#8B4513', icon:'🤎'},
+        {id:'red', color:'#FF6347', icon:'🧡'},
+        {id:'black', color:'#2c1810', icon:'🖤'}
+    ],
+    crown: [
+        {id:'👑', icon:'👑'},
+        {id:'💎', icon:'💎'},
+        {id:'🌸', icon:'🌸'},
+        {id:'🎀', icon:'🎀'}
+    ],
+    shoes: [
+        {id:'pink', color:'#FF1493', icon:'👠'},
+        {id:'gold', color:'#FFD700', icon:'👠'},
+        {id:'silver', color:'#C0C0C0', icon:'👠'},
+        {id:'red', color:'#FF0000', icon:'👠'}
+    ],
+    acc: [
+        {id:'wand', icon:'✨', pos:'acc-wand'},
+        {id:'flower', icon:'🌹', pos:'acc-flower'},
+        {id:'heart', icon:'💖', pos:'acc-heart'},
+        {id:'butterfly', icon:'🦋', pos:'acc-butterfly'}
+    ]
+};
+
+const catNames = {dress:'Robe', hair:'Cheveux', crown:'Couronne', shoes:'Chaussures', acc:'Accessoire'};
+let currentCat = 'dress';
+let selected = {dress:'pink', hair:'blonde', crown:'👑', shoes:'pink', acc:'wand'};
+
+function createBtn(cat, opt) {
+    const btn = document.createElement('button');
+    btn.className = 'opt' + (selected[cat] === opt.id ? ' sel' : '');
+    if (opt.color) btn.style.background = opt.color;
+    btn.textContent = opt.icon;
+    btn.onclick = () => selectOpt(cat, opt, btn);
+    return btn;
+}
+
+function renderOpts(cat, container) {
+    container.innerHTML = '';
+    opts[cat].forEach(opt => container.appendChild(createBtn(cat, opt)));
+}
+
+function showCat(cat, navBtn) {
+    currentCat = cat;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (navBtn) navBtn.classList.add('active');
+    document.getElementById('catTitle').textContent = catNames[cat];
+    renderOpts(cat, document.getElementById('optGrid'));
+    document.getElementById('optPanel').classList.add('active');
+}
+
+function closePanel() {
+    document.getElementById('optPanel').classList.remove('active');
+}
+
+function selectOpt(cat, opt, btn) {
+    selected[cat] = opt.id;
+    btn.closest('.options-grid').querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+    btn.classList.add('sel');
+    applyOpt(cat, opt);
+    createStars(btn);
+}
+
+function applyOpt(cat, opt) {
+    switch(cat) {
+        case 'dress':
+            document.getElementById('dress').className = 'dress-shape dress-' + opt.id;
+            break;
+        case 'hair':
+            document.getElementById('hair').className = 'hair-style hair-' + opt.id;
+            break;
+        case 'crown':
+            document.getElementById('crown').textContent = opt.id;
+            break;
+        case 'shoes':
+            document.getElementById('shoes').className = 'shoes shoes-' + opt.id;
+            break;
+        case 'acc':
+            const acc = document.getElementById('accessory');
+            acc.className = 'accessory ' + opt.pos;
+            acc.textContent = opt.icon;
+            break;
+    }
+}
+
+function createStars(element) {
+    const rect = element.getBoundingClientRect();
+    const fx = document.getElementById('fx');
+    const emojis = ['⭐', '✨', '💫', '🌟', '💖'];
+
+    for (let i = 0; i < 5; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        star.style.left = (rect.left + Math.random() * rect.width) + 'px';
+        star.style.top = (rect.top + Math.random() * rect.height) + 'px';
+        star.style.fontSize = (20 + Math.random() * 15) + 'px';
+        fx.appendChild(star);
+        setTimeout(() => star.remove(), 1000);
+    }
+}
+
+function magic() {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+    Object.keys(opts).forEach(cat => {
+        const opt = pick(opts[cat]);
+        selected[cat] = opt.id;
+        applyOpt(cat, opt);
+    });
+
+    // Big celebration
+    for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.textContent = ['⭐', '✨', '💫', '🌟', '👑', '💖'][Math.floor(Math.random() * 6)];
+            star.style.left = Math.random() * window.innerWidth + 'px';
+            star.style.top = Math.random() * window.innerHeight + 'px';
+            star.style.fontSize = (20 + Math.random() * 30) + 'px';
+            document.getElementById('fx').appendChild(star);
+            setTimeout(() => star.remove(), 1000);
+        }, i * 80);
+    }
+}
+
+function reset() { location.reload(); }
+
+window.onload = () => setTimeout(() => {
+    for (let i = 0; i < 10; i++) {
+        setTimeout(() => {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.textContent = ['⭐', '✨', '💫', '🌟'][Math.floor(Math.random() * 4)];
+            star.style.left = Math.random() * window.innerWidth + 'px';
+            star.style.top = Math.random() * window.innerHeight + 'px';
+            star.style.fontSize = (20 + Math.random() * 20) + 'px';
+            document.getElementById('fx').appendChild(star);
+            setTimeout(() => star.remove(), 1000);
+        }, i * 100);
+    }
+}, 300);
+</script>
+</body>
+</html>
